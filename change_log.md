@@ -1,6 +1,6 @@
 # hil-attest change log
 
-Updated: 2026-10-26
+Updated: 2026-10-27
 
 ## Current objective
 
@@ -18,14 +18,125 @@ guaranteed or automatic route to any OpenAI program benefit.
 - Branch: main
 - Repository: initialized locally
 - Remote: origin at https://github.com/jay28panchal/hil-attest.git
-- Commit state: commits e3f599f and 48dead8 are pushed; the conformance,
-  signing-integration, platform-support, and policy-gate batch below is
-  authorized for commit and push
+- Commit state: current pushed tip is b57c935; the 2026-10-27 research and
+  physical-pilot documentation changes are local and uncommitted
 - Publication state: public at https://github.com/jay28panchal/hil-attest
 - Program application: not submitted
 
 Do not create additional commits or pushes, publish a package, or submit an
 application without explicit user instruction.
+
+## 2026-10-27 — Independent project comparison and nRF54LM20 physical pilot
+
+The 67-page `Embedded Open-Source Project Research.pdf` was reviewed in full,
+including its twelve candidates, top-three evaluations, implementation plan,
+and OpenAI program-fit assessment. The report ranks `faultwarden` first,
+`sysbuild-doctor` second, and `hilbench` third. Current primary-source checks
+materially weakened the report's `faultwarden` recommendation:
+
+- Zephyr issue #82827 has been closed, with a participant identifying commit
+  9cdb07cb5 as its fix.
+- Zephyr issue #78788 is closed, and #74195 was closed after PR #74906 added
+  the requested Cortex-M thread coredump support.
+- The unresolved flash-backend ISR problem in #59116/#70915 remains real, but
+  its discussion shows that simply skipping a semaphore is not generally safe
+  for external SPI flash or an interrupted transaction.
+- A separate public repository already uses the `FaultWarden` name.
+- The PDF's lower-ranked chart labels do not consistently match its twelve
+  detailed candidate names, so its exact score ordering should not be treated
+  as a reproducible current result.
+
+Decision: do not replace `hil-attest` with a new `faultwarden` repository now.
+Continue `hil-attest` only through a short, evidence-gated validation period.
+It has a working public implementation and no direct HIL-to-in-toto/JUnit
+competitor was found in targeted GitHub searches, but the interoperability gap
+is still a hypothesis until external maintainers validate it. If validation
+fails, reassess `sysbuild-doctor` against current Zephyr/NCS behavior before
+creating another repository.
+
+Official OpenAI material confirms that there is no project that guarantees a
+six-month ChatGPT Pro benefit. Selection is discretionary and considers real
+repository usage, ecosystem importance, active maintenance, maintainer role,
+and program capacity. `hil-attest` currently has zero stars, forks, external
+issues, and pull requests, so applying now is not recommended.
+
+### Physical nRF54LM20 pilot
+
+A read-only pilot used the connected nRF54LM20B through the J-Link probe ending
+in `60` and `/dev/ttyUSB0` at 230400 baud. Raw probe identifiers and UART bytes
+were not copied into project evidence.
+
+- Device identification confirmed `nRF54LM20B`, `NRF54L_FAMILY`, and
+  `NRF54LM20B_xxAA_ENGB`.
+- The current `RPW.elf` SHA-256 is
+  `340df26567984396d4746873b4b11efbf9301cbadd45426088ccf3d7d773f016`.
+- Read-only `nrfutil device fw-verify` failed because flash did not match the
+  ELF-derived Intel HEX at segment `0x00016800`.
+- A five-second UART observation received 2 bytes and no line terminator, so
+  UART liveness was recorded as inconclusive.
+- A privacy-safe physical-pilot JUnit file, DUT metadata, and evidence summary
+  were created under `/tmp/hil-attest-nrf54lm20-pilot/`.
+- `hil-attest create` produced a deterministic statement for the exact ELF.
+  `hil-attest verify` passed with required result `FAILED`, board
+  `nrf54lm20b_xxaa_engb`, and target `nRF54LM20B`.
+- `hil-attest inspect` reported one passed test, one warned/skipped test, and
+  one failed test. This is a genuine physical-hardware workflow result, not a
+  claim that the firmware passed.
+
+### Verification and limitations
+
+- The repository code was not changed during this task.
+- The generated pilot attestation is local temporary evidence and is unsigned.
+- The current artifact mismatch prevents a passing firmware-bound pilot.
+- The UART sample was too small to demonstrate application logging.
+- No external adoption, maintainer review, release, or OpenAI acceptance exists.
+- No commit or push was performed; explicit authorization is still required.
+
+### Read-only artifact-identification follow-up
+
+The available firmware set was expanded after the initial pilot. `RPS3.elf`,
+`RP.elf`, `RPOTA.elf`, and `RPW.elf` were converted to Intel HEX and compared
+to the connected target with read-only `nrfutil device fw-verify`. All four
+failed at the first application segment, `0x00016800`.
+
+A read-only snapshot of the application flash range `0x00016800` through the
+end of application code memory was then saved locally as
+`/tmp/current-nrf54lm20-app.hex`:
+
+- Readback size: 1,992,704 bytes.
+- Intel HEX SHA-256:
+  `5873538fc476edee8021629439ce2c6d0c10fe0188872bb36aafaaaf67f3f8c2`.
+- Binary SHA-256:
+  `21a4e599f20373b0b931cd62bd41ddfaec2230146a9655d96f271471f03eb1ca`.
+- 215 comparable ELF files under `/home/jay/LOGS` were checked against the
+  readback's loadable flash bytes. No exact match was found; the closest match
+  was only 15.6034%, so the current build remains unidentified.
+- A second UART observation at 230400 baud ran for 30 seconds and received no
+  bytes. UART liveness remains inconclusive.
+
+A second local physical attestation was created under
+`/tmp/hil-attest-nrf54lm20-readback/`, using the exact flash readback as its
+subject. Verification passed with required result `WARNED`, required board and
+target, both passing test gates, and recomputed artifact/JUnit/DUT/evidence
+digests. Inspection reported two passed tests, two warned/skipped tests, and
+zero failures.
+
+The readback and its attestation remain local because application flash can
+contain proprietary or sensitive material. No flash, erase, reset, or other
+target mutation was performed.
+
+### Next actions
+
+1. Obtain the exact currently flashed ELF/HEX, or deliberately flash an
+   authorized known test image, then repeat the read-only verification and UART
+   test to produce a passing physical attestation.
+2. After authorization to contact external maintainers, request feedback from
+   in-toto, pytest-embedded, Zephyr/Twister, and labgrid maintainers.
+3. Require at least three external trial users, two non-author issues or
+   discussions, and one downstream CI/HIL reference before applying to the
+   OpenAI program.
+4. Stop or pivot if five maintainer interviews reject the gap or if a 60-day
+   outreach period produces no external trial user.
 
 ## 2026-10-26 — Conformance, signed-publication path, and support baselines
 
