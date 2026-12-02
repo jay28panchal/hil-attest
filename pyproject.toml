@@ -31,6 +31,7 @@ hil-attest = "hil_attest.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/jay28panchal/hil-attest"
+Changelog = "https://github.com/jay28panchal/hil-attest/blob/main/CHANGELOG.md"
 Issues = "https://github.com/jay28panchal/hil-attest/issues"
 
 [tool.setuptools]
