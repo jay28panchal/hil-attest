@@ -35,6 +35,14 @@ The core has no runtime dependencies. See
 [docs/platform-support.md](docs/platform-support.md) for hardware, lifecycle,
 and CI details.
 
+## Install
+
+~~~console
+pipx install hil-attest
+~~~
+
+Or `python -m pip install hil-attest` inside a virtual environment.
+
 ## Install for development
 
 ~~~console
