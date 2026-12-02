@@ -1,0 +1,7 @@
+{
+  "board": "nucleo_f446re",
+  "device_id_hash": "sha256:example-only-not-a-real-device-id",
+  "runner": "Ceedling/Unity",
+  "target": "STM32F446RE",
+  "transport": "ST-LINK SWD + VCP UART"
+}

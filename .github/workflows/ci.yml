@@ -39,3 +39,25 @@ jobs:
             --dut examples/dut.json \
             --evidence examples/uart.log
 
+      - name: Vendor examples round trip
+        shell: bash
+        run: |
+          for board in stm32 esp32; do
+            dir=examples/$board
+            hil-attest create \
+              --artifact $dir/firmware.bin \
+              --junit $dir/results.xml \
+              --dut $dir/dut.json \
+              --evidence $dir/uart.log \
+              --output build/$board-attestation.json
+            hil-attest verify build/$board-attestation.json \
+              --artifact $dir/firmware.bin \
+              --junit $dir/results.xml \
+              --dut $dir/dut.json \
+              --evidence $dir/uart.log
+          done
+          hil-attest verify build/stm32-attestation.json --require-result PASSED --require-target STM32F446RE
+          if hil-attest verify build/esp32-attestation.json --require-result PASSED; then
+            echo "policy gate should reject a WARNED run" >&2
+            exit 1
+          fi

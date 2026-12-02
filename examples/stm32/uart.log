@@ -1,0 +1,4 @@
+Booting STM32 fixture firmware
+LED toggle: PASS
+VREFINT 1.21 V: PASS
+CAN loopback: PASS
