@@ -29,6 +29,12 @@ dependencies = []
 [project.scripts]
 hil-attest = "hil_attest.cli:main"
 
+[project.optional-dependencies]
+pytest = ["pytest>=7.4"]
+
+[project.entry-points.pytest11]
+hil_attest = "hil_attest.pytest_plugin"
+
 [project.urls]
 Homepage = "https://github.com/jay28panchal/hil-attest"
 Changelog = "https://github.com/jay28panchal/hil-attest/blob/main/CHANGELOG.md"
