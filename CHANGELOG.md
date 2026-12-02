@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- pytest plugin (`pip install "hil-attest[pytest]"`): `--hil-attest-output`,
+  `--hil-attest-artifact`, `--hil-attest-dut`, `--hil-attest-evidence`,
+  `--hil-attest-run-url` and `--hil-attest-force` write the attestation when the
+  session ends.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

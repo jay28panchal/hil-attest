@@ -81,6 +81,26 @@ hil-attest create \
 Raw serial numbers, MAC addresses, IP addresses, and similar identifiers are
 rejected by default. Store one-way hashes when correlation is necessary.
 
+## pytest plugin
+
+Installing hil-attest with pytest adds options that write the attestation when
+the test session ends, with no separate step:
+
+~~~console
+pipx install "hil-attest[pytest]"   # or: pip install "hil-attest[pytest]"
+pytest --hil-attest-output build/hil-attestation.json \
+  --hil-attest-artifact build/zephyr/zephyr.hex \
+  --hil-attest-dut dut.json \
+  --hil-attest-evidence build/uart.log
+~~~
+
+The plugin uses the `--junitxml` report when given, otherwise it writes one
+next to the attestation (`build/hil-attestation.junit.xml`). It works with
+pytest-embedded, labgrid and plain pytest. Repeat `--hil-attest-artifact` and
+`--hil-attest-evidence` for several files; `--hil-attest-run-url` records a CI
+link and `--hil-attest-force` replaces an existing file. If the attestation
+cannot be written, pytest exits with status 3.
+
 ## Verify
 
 ~~~console
