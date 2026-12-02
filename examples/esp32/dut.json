@@ -1,0 +1,7 @@
+{
+  "board": "esp32-devkitc",
+  "device_id_hash": "sha256:example-only-not-a-real-device-id",
+  "runner": "pytest-embedded (ESP-IDF)",
+  "target": "ESP32",
+  "transport": "USB serial"
+}

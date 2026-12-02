@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="stm32f446-hil" tests="3" failures="0" skipped="0">
+    <testcase classname="test_gpio" name="test_led_toggle" time="0.11"/>
+    <testcase classname="test_adc" name="test_vref_within_tolerance" time="0.27"/>
+    <testcase classname="test_can" name="test_loopback_frame" time="0.35"/>
+  </testsuite>
+</testsuites>

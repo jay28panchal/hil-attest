@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="esp32-hil" tests="3" failures="0" skipped="1">
+  <testcase classname="test_app" name="test_boot_banner" time="1.02"/>
+  <testcase classname="test_app" name="test_nvs_persistence" time="2.40"/>
+  <testcase classname="test_app" name="test_wifi_connect" time="0.00">
+    <skipped message="no access point in this lab"/>
+  </testcase>
+</testsuite>

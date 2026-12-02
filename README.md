@@ -127,6 +127,18 @@ workflow fragment and verification commands.
 Absolute local paths and timestamps are intentionally omitted so identical
 inputs produce identical output.
 
+## Works with any hardware
+
+hil-attest is vendor-neutral. It fingerprints any firmware file and reads JUnit
+XML from any test harness, so the chip family does not matter. Ready-to-run
+examples:
+
+| Example | Board | Harness | Result |
+|---|---|---|---|
+| [examples/](examples/) | nRF52840 DK | pytest-embedded | PASSED |
+| [examples/stm32/](examples/stm32/) | NUCLEO-F446RE | Ceedling/Unity | PASSED |
+| [examples/esp32/](examples/esp32/) | ESP32-DevKitC | pytest-embedded (ESP-IDF) | WARNED (one skipped test) |
+
 ## Supported test ecosystems
 
 Any harness that emits JUnit XML works. Initial integration documentation

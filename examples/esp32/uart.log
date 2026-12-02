@@ -1,0 +1,3 @@
+I (31) boot: ESP-IDF fixture firmware
+NVS persistence: PASS
+Wi-Fi test skipped: no access point
