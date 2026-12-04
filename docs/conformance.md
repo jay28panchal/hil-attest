@@ -23,6 +23,41 @@ configuration entry has a SHA-256 digest, which is stricter than the general
 ResourceDescriptor requirement. Embedded DUT content is base64 encoded and its
 digest is calculated over the decoded canonical JSON bytes.
 
+## Known divergences
+
+These are places where hil-attest's reading of the Test Result specification
+is open to question. They are tracked upstream in
+[in-toto/attestation#639](https://github.com/in-toto/attestation/issues/639).
+
+### Skipped tests
+
+The specification describes `warnedTests` as tests that passed with warnings,
+and its second use case lets a policy accept a required test listed in
+`passedTests` or `warnedTests`. A skipped test did not run, so a policy written
+that way would accept a required test that never ran.
+
+- By default `create` lists skipped JUnit tests in `warnedTests` and sets the
+  result to `WARNED`.
+- `create --skipped-as omit` (pytest: `--hil-attest-skipped-as omit`) leaves
+  skipped tests out of all three lists. The result is still `WARNED`, so a
+  skipped test is never reported as `PASSED`.
+- `verify --require-passed-test` only accepts names in `passedTests`, so
+  hil-attest's own policy gate never accepts a skipped test in either mode.
+
+If you consume hil-attest statements with another policy engine, do not treat
+`warnedTests` as proof that a test ran. Tracking issue:
+[hil-attest#1](https://github.com/jay28panchal/hil-attest/issues/1).
+
+### Run outputs in configuration
+
+The specification defines `configuration` as the configuration used for the
+test run and points to logs through `url`. hil-attest also places the JUnit XML
+and evidence logs, which are outputs of the run, in `configuration`. Their
+digests change from run to run, so a policy that compares `configuration` with
+an expected set should pin only the `dut` entry. The layout will change only
+after the upstream question is answered. Tracking issue:
+[hil-attest#2](https://github.com/jay28panchal/hil-attest/issues/2).
+
 ## Validation boundary
 
 The `verify` command validates the hil-attest profile and recomputes supplied

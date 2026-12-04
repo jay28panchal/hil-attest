@@ -137,6 +137,7 @@ def create_statement(
     evidence: list[Path] | None = None,
     run_url: str | None = None,
     allow_sensitive_dut_metadata: bool = False,
+    skipped_as: str = "warned",
 ) -> dict[str, Any]:
     if not artifacts:
         raise ValueError("at least one artifact is required")
@@ -149,7 +150,7 @@ def create_statement(
         if not path.is_file():
             raise ValueError(f"file does not exist: {path}")
 
-    results = parse_junit(junit)
+    results = parse_junit(junit, skipped_as=skipped_as)
     dut_metadata = load_dut_metadata(
         dut, allow_sensitive=allow_sensitive_dut_metadata
     )

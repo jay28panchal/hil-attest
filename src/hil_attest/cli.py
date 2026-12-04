@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 from . import __version__
+from .junit import SKIPPED_MODES
 from .attestation import (
     create_statement,
     evaluate_policy,
@@ -48,6 +49,15 @@ def _parser() -> argparse.ArgumentParser:
         "--allow-sensitive-dut-metadata",
         action="store_true",
         help="allow raw device identifiers in embedded DUT metadata",
+    )
+    create.add_argument(
+        "--skipped-as",
+        choices=SKIPPED_MODES,
+        default="warned",
+        help=(
+            "list skipped tests in warnedTests (default) or omit them from all "
+            "test lists; either way the result is WARNED"
+        ),
     )
 
     verify = commands.add_parser("verify", help="validate structure and digests")
@@ -103,6 +113,7 @@ def _create(args: argparse.Namespace) -> int:
         evidence=args.evidence,
         run_url=args.run_url,
         allow_sensitive_dut_metadata=args.allow_sensitive_dut_metadata,
+        skipped_as=args.skipped_as,
     )
     write_statement(args.output, statement, force=args.force)
     print(f"wrote {args.output}")

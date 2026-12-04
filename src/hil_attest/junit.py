@@ -5,6 +5,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 MAX_JUNIT_BYTES = 10 * 1024 * 1024
+SKIPPED_MODES = ("warned", "omit")
 
 
 @dataclass(frozen=True)
@@ -12,12 +13,13 @@ class TestResults:
     passed: tuple[str, ...]
     warned: tuple[str, ...]
     failed: tuple[str, ...]
+    skipped: tuple[str, ...] = ()
 
     @property
     def result(self) -> str:
         if self.failed:
             return "FAILED"
-        if self.warned:
+        if self.warned or self.skipped:
             return "WARNED"
         return "PASSED"
 
@@ -41,7 +43,9 @@ def _deduplicate(name: str, counts: dict[str, int]) -> str:
     return name if count == 1 else f"{name} [{count}]"
 
 
-def parse_junit(path: Path) -> TestResults:
+def parse_junit(path: Path, skipped_as: str = "warned") -> TestResults:
+    if skipped_as not in SKIPPED_MODES:
+        raise ValueError(f"skipped_as must be one of {', '.join(SKIPPED_MODES)}")
     size = path.stat().st_size
     if size > MAX_JUNIT_BYTES:
         raise ValueError(
@@ -56,6 +60,7 @@ def parse_junit(path: Path) -> TestResults:
     passed: list[str] = []
     warned: list[str] = []
     failed: list[str] = []
+    skipped: list[str] = []
     counts: dict[str, int] = {}
 
     for case in root.iter():
@@ -67,16 +72,19 @@ def parse_junit(path: Path) -> TestResults:
         if "failure" in outcomes or "error" in outcomes:
             failed.append(name)
         elif "skipped" in outcomes:
-            warned.append(name)
+            skipped.append(name)
+            if skipped_as == "warned":
+                warned.append(name)
         else:
             passed.append(name)
 
-    if not passed and not warned and not failed:
+    if not passed and not skipped and not failed:
         raise ValueError("JUnit XML contains no testcase elements")
 
     return TestResults(
         passed=tuple(passed),
         warned=tuple(warned),
         failed=tuple(failed),
+        skipped=tuple(skipped),
     )
 

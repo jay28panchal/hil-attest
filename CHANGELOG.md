@@ -12,6 +12,17 @@ All notable changes to this project are documented here. The format follows
   `--hil-attest-artifact`, `--hil-attest-dut`, `--hil-attest-evidence`,
   `--hil-attest-run-url` and `--hil-attest-force` write the attestation when the
   session ends.
+- `create --skipped-as {warned,omit}` and pytest `--hil-attest-skipped-as`:
+  `omit` keeps skipped tests out of `passedTests`, `warnedTests` and
+  `failedTests`; the result is still `WARNED`. The default (`warned`) is
+  unchanged ([#1](https://github.com/jay28panchal/hil-attest/issues/1)).
+
+### Documentation
+
+- `docs/conformance.md` gains a "Known divergences" section covering skipped
+  tests and run outputs in `configuration`
+  ([#1](https://github.com/jay28panchal/hil-attest/issues/1),
+  [#2](https://github.com/jay28panchal/hil-attest/issues/2)).
 
 ## [0.1.0] - 2026-12-02
 
