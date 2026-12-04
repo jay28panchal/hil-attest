@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 ### Added
 
 - pytest plugin (`pip install "hil-attest[pytest]"`): `--hil-attest-output`,
@@ -44,5 +46,6 @@ All notable changes to this project are documented here. The format follows
   (pytest-embedded), exercised in CI.
 - CI on Ubuntu, Windows and macOS for Python 3.10 and 3.13.
 
-[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/jay28panchal/hil-attest/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jay28panchal/hil-attest/releases/tag/v0.1.0
