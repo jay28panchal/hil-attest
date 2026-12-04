@@ -69,6 +69,24 @@ class AttestationTests(unittest.TestCase):
         self.assertEqual(statement["predicate"]["failedTests"], [])
         self.assertEqual(verify_statement(statement), [])
 
+    def test_skipped_as_omit_keeps_skipped_tests_out_of_lists(self) -> None:
+        statement = create_statement(
+            artifacts=[self.artifact],
+            junit=self.junit,
+            dut=self.dut,
+            skipped_as="omit",
+        )
+        predicate = statement["predicate"]
+
+        self.assertEqual(predicate["result"], "WARNED")
+        self.assertEqual(predicate["passedTests"], ["boot::banner"])
+        self.assertEqual(predicate["warnedTests"], [])
+        self.assertEqual(predicate["failedTests"], [])
+        self.assertEqual(verify_statement(statement), [])
+        self.assertTrue(
+            evaluate_policy(statement, required_passed_tests=["ble::advertises"])
+        )
+
     def test_embeds_canonical_dut_metadata(self) -> None:
         statement = self._statement()
         descriptor = statement["predicate"]["configuration"][0]

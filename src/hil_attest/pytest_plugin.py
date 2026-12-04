@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from .attestation import create_statement, write_statement
+from .junit import SKIPPED_MODES
 
 _SETTINGS = pytest.StashKey[dict]()
 _SUMMARY = pytest.StashKey[str]()
@@ -35,6 +36,12 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         help="log or other evidence file to bind; repeatable",
     )
     group.addoption("--hil-attest-run-url", metavar="URL", help="CI or lab run link")
+    group.addoption(
+        "--hil-attest-skipped-as",
+        choices=SKIPPED_MODES,
+        default="warned",
+        help="list skipped tests in warnedTests (default) or omit them from all lists",
+    )
     group.addoption(
         "--hil-attest-force",
         action="store_true",
@@ -69,6 +76,7 @@ def pytest_configure(config: pytest.Config) -> None:
         "junit": (base / config.option.xmlpath).resolve(),
         "run_url": config.getoption("hil_attest_run_url"),
         "force": config.getoption("hil_attest_force"),
+        "skipped_as": config.getoption("hil_attest_skipped_as"),
     }
 
 
@@ -84,6 +92,7 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
             dut=settings["dut"],
             evidence=settings["evidence"],
             run_url=settings["run_url"],
+            skipped_as=settings["skipped_as"],
         )
         write_statement(settings["output"], statement, force=settings["force"])
     except (OSError, ValueError) as error:

@@ -25,8 +25,33 @@ class ParseJunitTests(unittest.TestCase):
 
         self.assertEqual(results.passed, ("boot::starts",))
         self.assertEqual(results.warned, ("radio::connects",))
+        self.assertEqual(results.skipped, ("radio::connects",))
         self.assertEqual(results.failed, ("uart::echo",))
         self.assertEqual(results.result, "FAILED")
+
+    def test_omits_skipped_tests_but_still_warns(self) -> None:
+        xml = """<testsuite>
+  <testcase classname="boot" name="starts"/>
+  <testcase classname="radio" name="connects"><skipped/></testcase>
+</testsuite>"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "results.xml"
+            path.write_text(xml, encoding="utf-8")
+            results = parse_junit(path, skipped_as="omit")
+            only_skipped = Path(directory) / "skipped.xml"
+            only_skipped.write_text(
+                '<testsuite><testcase name="x"><skipped/></testcase></testsuite>',
+                encoding="utf-8",
+            )
+            skipped_only = parse_junit(only_skipped, skipped_as="omit")
+            with self.assertRaisesRegex(ValueError, "skipped_as"):
+                parse_junit(path, skipped_as="passed")
+
+        self.assertEqual(results.passed, ("boot::starts",))
+        self.assertEqual(results.warned, ())
+        self.assertEqual(results.skipped, ("radio::connects",))
+        self.assertEqual(results.result, "WARNED")
+        self.assertEqual(skipped_only.result, "WARNED")
 
     def test_rejects_empty_report(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

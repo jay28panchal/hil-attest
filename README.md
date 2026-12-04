@@ -98,8 +98,10 @@ The plugin uses the `--junitxml` report when given, otherwise it writes one
 next to the attestation (`build/hil-attestation.junit.xml`). It works with
 pytest-embedded, labgrid and plain pytest. Repeat `--hil-attest-artifact` and
 `--hil-attest-evidence` for several files; `--hil-attest-run-url` records a CI
-link and `--hil-attest-force` replaces an existing file. If the attestation
-cannot be written, pytest exits with status 3.
+link and `--hil-attest-force` replaces an existing file.
+`--hil-attest-skipped-as omit` keeps skipped tests out of every test list (see
+[skipped tests](docs/conformance.md#skipped-tests)). If the attestation cannot
+be written, pytest exits with status 3.
 
 ## Verify
 
@@ -141,7 +143,9 @@ workflow fragment and verification commands.
 - Subject: each tested firmware image or ELF, identified by SHA-256.
 - Configuration: canonical DUT metadata, JUnit XML digest, and evidence digests.
 - Result: PASSED, WARNED, or FAILED.
-- Tests: stable lists of passed, skipped/warned, and failed test names.
+- Tests: stable lists of passed, warned, and failed test names. Skipped tests
+  are listed as warned by default; `create --skipped-as omit` leaves them out
+  of every list. The result is WARNED either way.
 - URL: optional CI or lab-run link.
 
 Absolute local paths and timestamps are intentionally omitted so identical

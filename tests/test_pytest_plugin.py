@@ -90,6 +90,14 @@ class PytestPluginTests(unittest.TestCase):
         self.assertTrue((self.root / "reports" / "results.xml").exists())
         self.assertFalse((self.root / "out" / "attestation.junit.xml").exists())
 
+    def test_skipped_as_omit(self) -> None:
+        run = self._pytest(*self._common(), "--hil-attest-skipped-as", "omit")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        predicate = read_statement(self.root / "out" / "attestation.json")["predicate"]
+        self.assertEqual(predicate["result"], "WARNED")
+        self.assertEqual(predicate["warnedTests"], [])
+        self.assertNotIn("test_dut.py::test_wifi", predicate["passedTests"])
+
     def test_failed_test_yields_failed_result(self) -> None:
         (self.root / "test_fail.py").write_text("def test_bad():\n    assert False\n", encoding="utf-8")
         run = self._pytest(*self._common())
