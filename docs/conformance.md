@@ -44,6 +44,13 @@ that way would accept a required test that never ran.
 - `verify --require-passed-test` only accepts names in `passedTests`, so
   hil-attest's own policy gate never accepts a skipped test in either mode.
 
+pytest writes an expected failure (`xfail`) as `<skipped type="pytest.xfail">`.
+hil-attest treats it as a skipped test in both modes: the test ran, but an
+expected failure does not show that the behaviour works, so it must never
+satisfy a required-test policy. A non-strict unexpected pass (`xpass`) carries
+no marker in JUnit and is listed in `passedTests`; set `xfail_strict = true` in
+your pytest configuration if an xpass should fail the run instead.
+
 If you consume hil-attest statements with another policy engine, do not treat
 `warnedTests` as proof that a test ran. Tracking issue:
 [hil-attest#1](https://github.com/jay28panchal/hil-attest/issues/1).

@@ -53,6 +53,28 @@ class ParseJunitTests(unittest.TestCase):
         self.assertEqual(results.result, "WARNED")
         self.assertEqual(skipped_only.result, "WARNED")
 
+    def test_pytest_xfail_counts_as_skipped(self) -> None:
+        xml = """<testsuite>
+  <testcase classname="test_dut" name="test_ok"/>
+  <testcase classname="test_dut" name="test_skip"><skipped type="pytest.skip"/></testcase>
+  <testcase classname="test_dut" name="test_xfail"><skipped type="pytest.xfail"/></testcase>
+  <testcase classname="test_dut" name="test_xpass"/>
+</testsuite>"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "results.xml"
+            path.write_text(xml, encoding="utf-8")
+            warned = parse_junit(path)
+            omitted = parse_junit(path, skipped_as="omit")
+
+        skipped = ("test_dut::test_skip", "test_dut::test_xfail")
+        self.assertEqual(warned.skipped, skipped)
+        self.assertEqual(warned.warned, skipped)
+        self.assertEqual(omitted.warned, ())
+        # A non-strict xpass carries no marker in JUnit, so it reads as passed.
+        self.assertEqual(warned.passed, ("test_dut::test_ok", "test_dut::test_xpass"))
+        self.assertEqual(omitted.passed, warned.passed)
+        self.assertEqual(omitted.result, "WARNED")
+
     def test_rejects_empty_report(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "results.xml"

@@ -96,7 +96,9 @@ class PytestPluginTests(unittest.TestCase):
         predicate = read_statement(self.root / "out" / "attestation.json")["predicate"]
         self.assertEqual(predicate["result"], "WARNED")
         self.assertEqual(predicate["warnedTests"], [])
-        self.assertNotIn("test_dut.py::test_wifi", predicate["passedTests"])
+        for key in ("passedTests", "warnedTests", "failedTests"):
+            self.assertNotIn("test_dut::test_wifi", predicate.get(key, []))
+        self.assertIn("test_dut::test_boot", predicate["passedTests"])
 
     def test_failed_test_yields_failed_result(self) -> None:
         (self.root / "test_fail.py").write_text("def test_bad():\n    assert False\n", encoding="utf-8")

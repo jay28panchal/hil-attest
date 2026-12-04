@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The pytest plugin `omit` test checked a test name hil-attest never produces
+  (`test_dut.py::test_wifi`), so it could not fail. It now checks
+  `test_dut::test_wifi` against all three lists.
+
+### Documentation
+
+- `docs/conformance.md`: pytest `xfail` is treated as a skipped test in both
+  modes, and a non-strict `xpass` is listed as passed
+  ([#1](https://github.com/jay28panchal/hil-attest/issues/1)).
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
