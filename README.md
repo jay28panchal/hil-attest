@@ -87,7 +87,7 @@ Installing hil-attest with pytest adds options that write the attestation when
 the test session ends, with no separate step:
 
 ~~~console
-pipx install "hil-attest[pytest]"   # or: pip install "hil-attest[pytest]"
+pip install "hil-attest[pytest]"   # into the same environment as pytest
 pytest --hil-attest-output build/hil-attestation.json \
   --hil-attest-artifact build/zephyr/zephyr.hex \
   --hil-attest-dut dut.json \
