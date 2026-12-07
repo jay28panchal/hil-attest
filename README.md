@@ -21,7 +21,7 @@ labgrid, or GitHub artifact attestations.
 
 ## Status
 
-Version 0.1 is an alpha-quality deterministic statement generator and verifier.
+Version 0.2 is an alpha-quality deterministic statement generator and verifier.
 It does not prove the identity of the machine or operator until its output is
 signed by a trusted system. [examples/zephyr-qemu/](examples/zephyr-qemu/)
 shows signing in GitHub Actions with `actions/attest`.
