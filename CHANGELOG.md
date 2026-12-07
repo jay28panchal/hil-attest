@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-07
+
 ### Fixed
 
 - The pytest plugin `omit` test checked a test name hil-attest never produces
@@ -17,6 +19,9 @@ All notable changes to this project are documented here. The format follows
 - `docs/conformance.md`: pytest `xfail` is treated as a skipped test in both
   modes, and a non-strict `xpass` is listed as passed
   ([#1](https://github.com/jay28panchal/hil-attest/issues/1)).
+- `docs/conformance.md`: a test the runner never collects appears in no list,
+  so gate releases on an expected set with `verify --require-passed-test`
+  ([in-toto/attestation#639](https://github.com/in-toto/attestation/issues/639)).
 
 ## [0.2.0] - 2026-12-04
 
@@ -58,6 +63,7 @@ All notable changes to this project are documented here. The format follows
   (pytest-embedded), exercised in CI.
 - CI on Ubuntu, Windows and macOS for Python 3.10 and 3.13.
 
-[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/jay28panchal/hil-attest/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/jay28panchal/hil-attest/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jay28panchal/hil-attest/releases/tag/v0.1.0
