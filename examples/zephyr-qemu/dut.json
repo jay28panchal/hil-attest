@@ -1,0 +1,7 @@
+{
+  "board": "qemu_cortex_m3",
+  "target": "TI LM3S6965 (Cortex-M3), emulated by QEMU",
+  "transport": "QEMU serial console",
+  "runner": "Zephyr Twister",
+  "emulated": true
+}

@@ -1,0 +1,115 @@
+name: Zephyr QEMU signed attestation
+
+on:
+  push:
+    paths:
+      - "examples/zephyr-qemu/**"
+      - "src/**"
+      - ".github/workflows/zephyr-qemu.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  twister:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      WS: ${{ github.workspace }}/ws
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hil-attest
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install host packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            device-tree-compiler gperf ninja-build qemu-system-arm
+
+      - name: Set up the west workspace (Zephyr v4.5.0)
+        run: |
+          python -m pip install west
+          mkdir -p "$WS"
+          cp -r hil-attest/examples/zephyr-qemu "$WS/app"
+          cd "$WS"
+          west init -l app
+          west update --narrow -o=--depth=1
+          python -m pip install -r zephyr/scripts/requirements.txt
+          west sdk install --gnu-toolchains arm-zephyr-eabi
+
+      - name: Run the ztest suite with Twister on qemu_cortex_m3
+        working-directory: ws
+        run: |
+          west twister -T app -p qemu_cortex_m3 \
+            --outdir "$OUT/twister" --inline-logs -v
+
+      - name: Install hil-attest from this commit
+        run: python -m pip install ./hil-attest
+
+      - name: Create the Test Result attestation
+        run: |
+          build=$(dirname "$(find "$OUT/twister" -path '*hil_attest.firmware*' -name zephyr.elf | head -1)")
+          log=$(find "$OUT/twister" -path '*hil_attest.firmware*' -name handler.log | head -1)
+          mkdir -p "$OUT/evidence"
+          cp "$build/zephyr.elf" "$build/zephyr.bin" "$OUT/evidence/"
+          cp "$log" "$OUT/evidence/qemu-console.log"
+          cp "$OUT/twister/twister_report.xml" "$OUT/evidence/twister_report.xml"
+          cp hil-attest/examples/zephyr-qemu/dut.json "$OUT/evidence/dut.json"
+          cd "$OUT/evidence"
+          hil-attest create \
+            --artifact zephyr.elf \
+            --artifact zephyr.bin \
+            --junit twister_report.xml \
+            --dut dut.json \
+            --evidence qemu-console.log \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --output hil-attestation.json
+          hil-attest inspect hil-attestation.json
+          hil-attest export-predicate hil-attestation.json --output hil-predicate.json
+
+      - name: Release gate
+        working-directory: out/evidence
+        run: |
+          hil-attest verify hil-attestation.json \
+            --artifact zephyr.elf \
+            --artifact zephyr.bin \
+            --junit twister_report.xml \
+            --dut dut.json \
+            --evidence qemu-console.log \
+            --require-result PASSED \
+            --require-board qemu_cortex_m3
+
+      - name: Sign and publish the Test Result
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            out/evidence/zephyr.elf
+            out/evidence/zephyr.bin
+          predicate-type: https://in-toto.io/attestation/test-result/v0.1
+          predicate-path: out/evidence/hil-predicate.json
+
+      - name: Verify the signed attestation
+        working-directory: out/evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify zephyr.elf \
+            --repo "$GITHUB_REPOSITORY" \
+            --predicate-type https://in-toto.io/attestation/test-result/v0.1 \
+            --format json \
+            --jq '.[].verificationResult.statement.predicate.result'
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zephyr-qemu-attestation
+          path: out/evidence/
