@@ -1,0 +1,8 @@
+{
+  "board": "nrf52832-board",
+  "target": "nRF52832_xxAA",
+  "probe": "J-Link (SWD)",
+  "transport": "FT232R USB-UART, 115200 8N1, TX P0.09 / RX P0.11",
+  "firmware_source": "nRF5 SDK 17.1.0 examples/peripheral/uart, BOARD_CUSTOM",
+  "runner": "pytest + pyserial on a Linux host"
+}

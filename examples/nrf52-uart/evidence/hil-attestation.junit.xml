@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="21.522" timestamp="2026-12-07T14:02:28.040695+05:30" hostname="hil-host"><testcase classname="examples.nrf52-uart.test_uart_example" name="test_boot_banner" time="0.243" /><testcase classname="examples.nrf52-uart.test_uart_example" name="test_echo_roundtrip" time="0.101" /><testcase classname="examples.nrf52-uart.test_uart_example" name="test_echo_soak_without_reset" time="20.545"><failure message="AssertionError: assert False&#10; +  where False = &lt;built-in method endswith of bytes object at 0x7efb1bcb05b0&gt;(b'b635727d0170d7ad0660dfaef5f4c831da19abb5c884e4e1a8c7616b54d42d55')&#10; +    where &lt;built-in method endswith of bytes object at 0x7efb1bcb05b0&gt; = b'b635727d0170d7ad0660dfaef5f4c831d\xff\r\x8a\r\nUART example started.\r\nb5c884e4e1a8c7616b54d42d55'.endswith&#10;[+2 more lines; full report in element text]">uart = &lt;conftest.Uart object at 0x7efb1bc4d040&gt;
+booted = b'\r\nUART example started.\r\n'
+
+    def test_echo_soak_without_reset(uart, booted):
+        payload = os.urandom(32).hex().replace("q", "").encode()
+        for _ in range(200):
+            uart.write(payload)
+&gt;           assert uart.read_until(payload, 1.0).endswith(payload)
+E           AssertionError: assert False
+E            +  where False = &lt;built-in method endswith of bytes object at 0x7efb1bcb05b0&gt;(b'b635727d0170d7ad0660dfaef5f4c831da19abb5c884e4e1a8c7616b54d42d55')
+E            +    where &lt;built-in method endswith of bytes object at 0x7efb1bcb05b0&gt; = b'b635727d0170d7ad0660dfaef5f4c831d\xff\r\x8a\r\nUART example started.\r\nb5c884e4e1a8c7616b54d42d55'.endswith
+E            +      where b'b635727d0170d7ad0660dfaef5f4c831d\xff\r\x8a\r\nUART example started.\r\nb5c884e4e1a8c7616b54d42d55' = read_until(b'b635727d0170d7ad0660dfaef5f4c831da19abb5c884e4e1a8c7616b54d42d55', 1.0)
+E            +        where read_until = &lt;conftest.Uart object at 0x7efb1bc4d040&gt;.read_until
+
+test_uart_example.py:22: AssertionError</failure></testcase><testcase classname="examples.nrf52-uart.test_uart_example" name="test_quit_stops_echo" time="0.606" /></testsuite></testsuites>

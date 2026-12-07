@@ -162,6 +162,10 @@ examples:
 | [examples/](examples/) | nRF52840 DK | pytest-embedded | PASSED |
 | [examples/stm32/](examples/stm32/) | NUCLEO-F446RE | Ceedling/Unity | PASSED |
 | [examples/esp32/](examples/esp32/) | ESP32-DevKitC | pytest-embedded (ESP-IDF) | WARNED (one skipped test) |
+| [examples/nrf52-uart/](examples/nrf52-uart/) | nRF52832 board, J-Link + USB-UART | pytest + hil-attest plugin | FAILED (board restarted during the soak test) |
+
+`examples/nrf52-uart/` is a recorded run on physical hardware, with its
+evidence committed. The other rows are sample inputs for trying the tool.
 
 ## Supported test ecosystems
 

@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- `examples/nrf52-uart/`: a physical run on an nRF52832 board (nRF5 SDK UART
+  example, pytest over USB-UART, J-Link reset) with the attestation, JUnit
+  report and UART log committed. The recorded result is `FAILED`: the board
+  restarted during the soak test. Its `conftest.py` keeps the lab host name
+  out of the JUnit report.
+
 ## [0.2.1] - 2026-12-07
 
 ### Fixed

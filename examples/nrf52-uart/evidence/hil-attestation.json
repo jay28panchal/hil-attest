@@ -1,0 +1,46 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "predicate": {
+    "configuration": [
+      {
+        "content": "eyJib2FyZCI6Im5yZjUyODMyLWJvYXJkIiwiZmlybXdhcmVfc291cmNlIjoiblJGNSBTREsgMTcuMS4wIGV4YW1wbGVzL3BlcmlwaGVyYWwvdWFydCwgQk9BUkRfQ1VTVE9NIiwicHJvYmUiOiJKLUxpbmsgKFNXRCkiLCJydW5uZXIiOiJweXRlc3QgKyBweXNlcmlhbCBvbiBhIExpbnV4IGhvc3QiLCJ0YXJnZXQiOiJuUkY1MjgzMl94eEFBIiwidHJhbnNwb3J0IjoiRlQyMzJSIFVTQi1VQVJULCAxMTUyMDAgOE4xLCBUWCBQMC4wOSAvIFJYIFAwLjExIn0=",
+        "digest": {
+          "sha256": "bf85d020104b47f647e33ddef06f93fc2a6332964b65e124df00a5b853f51bf8"
+        },
+        "mediaType": "application/json",
+        "name": "dut/dut.json"
+      },
+      {
+        "digest": {
+          "sha256": "d5b3c240a28c48b6734297825ae7ecad62276348bf6a2bc37a3dabbc629be7fb"
+        },
+        "name": "junit/hil-attestation.junit.xml"
+      },
+      {
+        "digest": {
+          "sha256": "b11daa0b9e1ea0c8697eaddc05b9eb0c8682bfe5b82babd1bc09d756a386b2ff"
+        },
+        "name": "evidence/uart.log"
+      }
+    ],
+    "failedTests": [
+      "examples.nrf52-uart.test_uart_example::test_echo_soak_without_reset"
+    ],
+    "passedTests": [
+      "examples.nrf52-uart.test_uart_example::test_boot_banner",
+      "examples.nrf52-uart.test_uart_example::test_echo_roundtrip",
+      "examples.nrf52-uart.test_uart_example::test_quit_stops_echo"
+    ],
+    "result": "FAILED",
+    "warnedTests": []
+  },
+  "predicateType": "https://in-toto.io/attestation/test-result/v0.1",
+  "subject": [
+    {
+      "digest": {
+        "sha256": "b3eb06440ad0da58e6c08ecf4bc0f2cfe7837625e35cce16860642b2a9e3d6d5"
+      },
+      "name": "nrf52832_uart_example.hex"
+    }
+  ]
+}
