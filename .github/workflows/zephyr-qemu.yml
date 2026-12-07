@@ -85,7 +85,10 @@ jobs:
             --dut dut.json \
             --evidence qemu-console.log \
             --require-result PASSED \
-            --require-board qemu_cortex_m3
+            --require-board qemu_cortex_m3 \
+            --require-passed-test hil_attest.firmware::hil_attest.firmware.firmware.crc16_check_value \
+            --require-passed-test hil_attest.firmware::hil_attest.firmware.firmware.ringbuf_wraps_and_rejects_overflow \
+            --require-passed-test hil_attest.firmware::hil_attest.firmware.firmware.kernel_uptime_advances
 
       - name: Sign and publish the Test Result
         uses: actions/attest@v4

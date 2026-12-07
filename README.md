@@ -23,7 +23,8 @@ labgrid, or GitHub artifact attestations.
 
 Version 0.1 is an alpha-quality deterministic statement generator and verifier.
 It does not prove the identity of the machine or operator until its output is
-signed by a trusted system. Signing and CI publication are roadmap items.
+signed by a trusted system. [examples/zephyr-qemu/](examples/zephyr-qemu/)
+shows signing in GitHub Actions with `actions/attest`.
 
 ## Requirements
 
@@ -163,7 +164,10 @@ examples:
 | [examples/stm32/](examples/stm32/) | NUCLEO-F446RE | Ceedling/Unity | PASSED |
 | [examples/esp32/](examples/esp32/) | ESP32-DevKitC | pytest-embedded (ESP-IDF) | WARNED (one skipped test) |
 | [examples/nrf52-uart/](examples/nrf52-uart/) | nRF52832 board, J-Link + USB-UART | pytest + hil-attest plugin | FAILED (board restarted during the soak test) |
+| [examples/zephyr-qemu/](examples/zephyr-qemu/) | qemu_cortex_m3 (emulated) | Zephyr Twister in GitHub Actions | PASSED, signed with `actions/attest` |
 
+`examples/zephyr-qemu/` runs in CI on every change and publishes a signed
+attestation you can check with `gh attestation verify`.
 `examples/nrf52-uart/` is a recorded run on physical hardware, with its
 evidence committed. The other rows are sample inputs for trying the tool.
 

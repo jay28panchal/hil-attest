@@ -8,7 +8,8 @@ shows the whole path from test run to a signed, verifiable Test Result:
 1. Twister builds the app against Zephyr v4.5.0 and runs it in QEMU.
 2. `hil-attest create` binds `zephyr.elf` to the Twister
    JUnit report, `dut.json` and the QEMU console log.
-3. `hil-attest verify` gates on `PASSED` and board `qemu_cortex_m3`.
+3. `hil-attest verify` gates on `PASSED`, board `qemu_cortex_m3` and the three
+   test names, kept in the workflow rather than taken from the run.
 4. `actions/attest` signs the predicate with Sigstore and records it on GitHub.
 5. `gh attestation verify` checks the signature and prints the result.
 

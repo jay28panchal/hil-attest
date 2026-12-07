@@ -13,6 +13,11 @@ All notable changes to this project are documented here. The format follows
   report and UART log committed. The recorded result is `FAILED`: the board
   restarted during the soak test. Its `conftest.py` keeps the lab host name
   out of the JUnit report.
+- `examples/zephyr-qemu/` and `.github/workflows/zephyr-qemu.yml`: Twister
+  runs a ztest suite on the emulated `qemu_cortex_m3` board in GitHub Actions;
+  the workflow creates the attestation, gates on the result, board and three
+  named tests, signs it with `actions/attest` and checks it with
+  `gh attestation verify`.
 
 ## [0.2.1] - 2026-12-07
 
