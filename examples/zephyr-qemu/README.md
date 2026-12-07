@@ -6,7 +6,7 @@ that runs under Twister on the emulated `qemu_cortex_m3` board. The workflow
 shows the whole path from test run to a signed, verifiable Test Result:
 
 1. Twister builds the app against Zephyr v4.5.0 and runs it in QEMU.
-2. `hil-attest create` binds `zephyr.elf` and `zephyr.bin` to the Twister
+2. `hil-attest create` binds `zephyr.elf` to the Twister
    JUnit report, `dut.json` and the QEMU console log.
 3. `hil-attest verify` gates on `PASSED` and board `qemu_cortex_m3`.
 4. `actions/attest` signs the predicate with Sigstore and records it on GitHub.
@@ -31,7 +31,7 @@ And to recheck the evidence offline:
 
 ~~~console
 hil-attest verify hil-attestation.json \
-  --artifact zephyr.elf --artifact zephyr.bin \
+  --artifact zephyr.elf \
   --junit twister_report.xml --dut dut.json \
   --evidence qemu-console.log --require-result PASSED
 ~~~

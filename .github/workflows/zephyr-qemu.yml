@@ -61,14 +61,13 @@ jobs:
           build=$(dirname "$(find "$OUT/twister" -path '*hil_attest.firmware*' -name zephyr.elf | head -1)")
           log=$(find "$OUT/twister" -path '*hil_attest.firmware*' -name handler.log | head -1)
           mkdir -p "$OUT/evidence"
-          cp "$build/zephyr.elf" "$build/zephyr.bin" "$OUT/evidence/"
+          cp "$build/zephyr.elf" "$OUT/evidence/"
           cp "$log" "$OUT/evidence/qemu-console.log"
           cp "$OUT/twister/twister_report.xml" "$OUT/evidence/twister_report.xml"
           cp hil-attest/examples/zephyr-qemu/dut.json "$OUT/evidence/dut.json"
           cd "$OUT/evidence"
           hil-attest create \
             --artifact zephyr.elf \
-            --artifact zephyr.bin \
             --junit twister_report.xml \
             --dut dut.json \
             --evidence qemu-console.log \
@@ -82,7 +81,6 @@ jobs:
         run: |
           hil-attest verify hil-attestation.json \
             --artifact zephyr.elf \
-            --artifact zephyr.bin \
             --junit twister_report.xml \
             --dut dut.json \
             --evidence qemu-console.log \
@@ -92,9 +90,7 @@ jobs:
       - name: Sign and publish the Test Result
         uses: actions/attest@v4
         with:
-          subject-path: |
-            out/evidence/zephyr.elf
-            out/evidence/zephyr.bin
+          subject-path: out/evidence/zephyr.elf
           predicate-type: https://in-toto.io/attestation/test-result/v0.1
           predicate-path: out/evidence/hil-predicate.json
 
