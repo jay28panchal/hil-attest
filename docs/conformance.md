@@ -55,6 +55,12 @@ If you consume hil-attest statements with another policy engine, do not treat
 `warnedTests` as proof that a test ran. Tracking issue:
 [hil-attest#1](https://github.com/jay28panchal/hil-attest/issues/1).
 
+A test the runner never collected, for example a new test file outside the
+runner's configured paths, appears in none of the three lists. The lists alone
+therefore cannot show that all tests ran. Gate releases on an expected set kept
+outside the run: `verify --require-passed-test NAME` (repeatable) fails when a
+required test is skipped, failed, or missing.
+
 ### Run outputs in configuration
 
 The specification defines `configuration` as the configuration used for the
