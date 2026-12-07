@@ -37,6 +37,8 @@ jobs:
             device-tree-compiler gperf ninja-build qemu-system-arm
 
       - name: Set up the west workspace (Zephyr v4.5.0)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python -m pip install west
           mkdir -p "$WS"
@@ -45,7 +47,8 @@ jobs:
           west init -l app
           west update --narrow -o=--depth=1
           python -m pip install -r zephyr/scripts/requirements.txt
-          west sdk install --gnu-toolchains arm-zephyr-eabi
+          west sdk install --gnu-toolchains arm-zephyr-eabi \
+            --personal-access-token "$GH_TOKEN"
 
       - name: Run the ztest suite with Twister on qemu_cortex_m3
         working-directory: ws
