@@ -54,10 +54,29 @@ JUnit report and the UART log. Three tests passed; the soak test failed
 because the board restarted part-way through: the log shows stray bytes and a
 second `UART example started.` banner.
 
-The SDK example's UART error handler calls `APP_ERROR_HANDLER` on any UART
-communication error, and the default handler resets the chip, so an overrun
-during the burst is the likely cause. That is not confirmed. An earlier run of
-the same image passed all four tests.
+**Cause, confirmed on 2026-12-08: the watchdog of the previous firmware.** The
+image on the board before the test started the nRF52 watchdog (20 s timeout).
+On the nRF52 the watchdog keeps running through a chip erase, flashing and the
+J-Link reset (a soft reset); its own reset stopped it here. The
+UART example never feeds it, so the board reset once, mid-soak. Register reads
+over SWD showed it:
+
+| Moment | `WDT.RUNSTATUS` | `POWER.RESETREAS` |
+|---|---|---|
+| previous firmware running | 1 (`CRV` 0xA0000) | |
+| right after erase, flash and J-Link reset | 1 | `0x4` (soft reset) |
+| 30 s later | 0 | `0x6` (soft reset + watchdog) |
+
+A 40-run loop on the same image agreed: the first run after flashing had one
+reset with reset reason `0x2` (watchdog); the next 15 runs passed without any
+reset, until a USB hub dropout ended the loop. The example's UART error path
+(`APP_ERROR_HANDLER`, then `NVIC_SystemReset`) was not involved.
+
+The attestation was right to say `FAILED`: the board did restart during the
+test. The fix belongs in the bench procedure: after flashing over firmware
+that used the watchdog, power-cycle the board or wait until `WDT.RUNSTATUS`
+(`0x40010400`) reads 0 before running the tests. A J-Link pin reset does not
+help on a board whose `UICR.PSELRESET` leaves the reset pin unconnected.
 
 This is the case the tool exists for: the statement is valid, it is bound to
 the exact image, and a release gate rejects it.

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- `examples/nrf52-uart/`: the 2026-12-07 mid-soak reset is explained. It was
+  the previous firmware's watchdog, which survives flashing on the nRF52, not
+  the example's UART error handler; register reads and a 40-run loop are
+  recorded, with the bench fix.
+
 ## [0.4.0] - 2026-12-08
 
 ### Fixed
