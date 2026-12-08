@@ -41,4 +41,21 @@ ZTEST(firmware, test_kernel_uptime_advances)
 	zassert_true(k_uptime_get() - start >= 20, "uptime must advance across a sleep");
 }
 
-ZTEST_SUITE(firmware, NULL, NULL, NULL, NULL, NULL);
+extern const uint8_t __build_id_start[];
+
+static void *print_build_id(void)
+{
+	const uint32_t *note = (const uint32_t *)__build_id_start;
+	const uint8_t *id = __build_id_start + 16; /* after the 12-byte header and "GNU\0" */
+	char hex[2 * 32 + 1];
+	uint32_t len = MIN(note[1], 32U);
+
+	for (uint32_t i = 0; i < len; i++) {
+		snprintk(&hex[2 * i], 3, "%02x", id[i]);
+	}
+	hex[2 * len] = '\0';
+	printk("build-id: %s\n", hex);
+	return NULL;
+}
+
+ZTEST_SUITE(firmware, NULL, print_build_id, NULL, NULL, NULL);

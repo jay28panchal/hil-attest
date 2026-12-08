@@ -8,13 +8,22 @@ shows the whole path from test run to a signed, verifiable Test Result:
 1. Twister builds the app against Zephyr v4.5.0 and runs it in QEMU.
 2. `hil-attest create` binds `zephyr.elf` to the Twister
    JUnit report, `dut.json` and the QEMU console log.
-3. `hil-attest verify` gates on `PASSED`, board `qemu_cortex_m3` and the three
-   test names, kept in the workflow rather than taken from the run.
+3. `hil-attest verify` gates on `PASSED`, board `qemu_cortex_m3`, the three
+   test names, kept in the workflow rather than taken from the run, and the
+   build ID the firmware prints (`--require-build-id-in-log`).
 4. `actions/attest` signs the predicate with Sigstore and records it on GitHub.
 5. `gh attestation verify` checks the signature and prints the result.
 
 The run is emulated, and `dut.json` says so (`"emulated": true`). For a run on
 physical hardware, see [`../nrf52-uart/`](../nrf52-uart/).
+
+## Build ID
+
+Zephyr links with `--build-id=none`. [CMakeLists.txt](CMakeLists.txt) turns
+the GNU build ID back on with `zephyr_ld_options(-Wl,--build-id=sha1)` and
+keeps the note in flash through [build_id.ld](build_id.ld); the suite's setup
+function prints it as `build-id: <hex>` before the tests run. The release gate
+then checks that the ID in `zephyr.elf` is the one the emulated board printed.
 
 ## Verify a downloaded firmware
 

@@ -129,6 +129,10 @@ void print_build_id(void)
 }
 ~~~
 
+Zephyr links with `--build-id=none`; add `zephyr_ld_options(-Wl,--build-id=sha1)`
+and a `zephyr_linker_sources(ROM_SECTIONS ...)` snippet, as
+`examples/zephyr-qemu/` does.
+
 Use the output function your firmware already has in place of `printf`. The ID
 changes whenever the linked program changes, so a board still running an older
 image fails the check.

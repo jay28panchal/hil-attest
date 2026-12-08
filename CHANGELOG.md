@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- `examples/zephyr-qemu/`: the firmware prints its GNU build ID (Zephyr's
+  `--build-id=none` overridden, note kept in flash) and the CI release gate
+  uses `--require-build-id-in-log`.
+
 ## [0.3.1] - 2026-12-08
 
 ### Changed

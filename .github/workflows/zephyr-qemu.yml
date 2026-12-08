@@ -82,6 +82,7 @@ jobs:
       - name: Release gate
         working-directory: out/evidence
         run: |
+          grep -m1 '^build-id:' qemu-console.log
           hil-attest verify hil-attestation.json \
             --artifact zephyr.elf \
             --junit twister_report.xml \
@@ -91,7 +92,8 @@ jobs:
             --require-board qemu_cortex_m3 \
             --require-passed-test hil_attest.firmware::hil_attest.firmware.firmware.crc16_check_value \
             --require-passed-test hil_attest.firmware::hil_attest.firmware.firmware.ringbuf_wraps_and_rejects_overflow \
-            --require-passed-test hil_attest.firmware::hil_attest.firmware.firmware.kernel_uptime_advances
+            --require-passed-test hil_attest.firmware::hil_attest.firmware.firmware.kernel_uptime_advances \
+            --require-build-id-in-log qemu-console.log
 
       - name: Sign and publish the Test Result
         uses: actions/attest@v4
