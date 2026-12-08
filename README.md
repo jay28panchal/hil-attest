@@ -19,6 +19,16 @@ target, and which evidence belongs to that run?”
 hil-attest is the bridge. It does not replace pytest-embedded, Zephyr Twister,
 labgrid, or GitHub artifact attestations.
 
+## Who it is for
+
+- HIL labs and test benches that run outside the CI pipeline that built the
+  firmware, so the build and the test result end up in different systems.
+- Teams that hand test evidence to someone else: a customer, an auditor, a
+  certification body, or a release manager in another group.
+
+If one CI pipeline builds the firmware, runs the hardware tests and gates the
+release, its own logs already link the two, and you may not need hil-attest.
+
 ## Status
 
 Version 0.2 is an alpha-quality deterministic statement generator and verifier.
@@ -78,6 +88,10 @@ hil-attest create \
   --evidence build/uart.log \
   --output build/hil-attestation.json
 ~~~
+
+Attest the ELF next to the flash image and keep the linker `.map` file as
+evidence, so crashes can be traced later (see
+[build files to keep](docs/integrations.md#build-files-to-keep)).
 
 Raw serial numbers, MAC addresses, IP addresses, and similar identifiers are
 rejected by default. Store one-way hashes when correlation is necessary.

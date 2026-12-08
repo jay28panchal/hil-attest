@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Documentation
 
+- README: a "Who it is for" section (HIL labs outside the build pipeline,
+  evidence handed to others).
+- `docs/integrations.md`: "Build files to keep" — attest the ELF with the
+  flash image and keep the linker `.map` file as evidence.
 - `examples/nrf52-uart/`: a physical run on an nRF52832 board (nRF5 SDK UART
   example, pytest over USB-UART, J-Link reset) with the attestation, JUnit
   report and UART log committed. The recorded result is `FAILED`: the board
