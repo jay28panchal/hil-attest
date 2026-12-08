@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-08
+
+### Changed
+
+- `verify --require-build-id-in-log` now counts only lines of the form
+  `build-id: <hex>` at the start of a line, instead of the ID anywhere in the
+  log. Host-side text written into the same log, such as `>> build-id: …`, no
+  longer satisfies the check.
+- A build ID reported in the log that belongs to none of the supplied ELF
+  files now fails the check, so a board that boots another image mid-run is
+  caught.
+
+### Added
+
+- `verify --build-id-pattern REGEX` for logs whose build ID line has a prefix,
+  such as a timestamp; group 1 is the ID.
+
 ## [0.3.0] - 2026-12-08
 
 ### Added
@@ -94,7 +111,8 @@ All notable changes to this project are documented here. The format follows
   (pytest-embedded), exercised in CI.
 - CI on Ubuntu, Windows and macOS for Python 3.10 and 3.13.
 
-[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/jay28panchal/hil-attest/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/jay28panchal/hil-attest/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/jay28panchal/hil-attest/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/jay28panchal/hil-attest/compare/v0.1.0...v0.2.0

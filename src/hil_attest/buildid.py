@@ -79,8 +79,23 @@ def read_build_id(path: Path) -> str | None:
     return None
 
 
-def check_build_id_in_log(artifacts: Iterable[Path], log: Path) -> list[str]:
-    """Check that the build ID of every ELF artifact appears in the log."""
+DEFAULT_BUILD_ID_PATTERN = r"^\s*build-id:\s*([0-9A-Fa-f]+)\s*$"
+
+
+def check_build_id_in_log(
+    artifacts: Iterable[Path], log: Path, pattern: str = DEFAULT_BUILD_ID_PATTERN
+) -> list[str]:
+    """Check the build IDs the device reported against the attested ELF files.
+
+    Only lines matching ``pattern`` (multiline; group 1, or the whole match,
+    is the ID) count. Every ELF build ID must be reported, and every reported
+    ID must belong to an attested ELF.
+    """
+    try:
+        regex = re.compile(pattern, re.MULTILINE)
+    except re.error as exc:
+        raise ValueError(f"invalid build ID pattern: {exc}") from exc
+
     build_ids = {}
     for path in artifacts:
         build_id = read_build_id(path)
@@ -90,9 +105,20 @@ def check_build_id_in_log(artifacts: Iterable[Path], log: Path) -> list[str]:
         return ["no supplied --artifact is an ELF file with a GNU build ID"]
 
     text = log.read_bytes().decode("utf-8", errors="replace")
-    found = {match.lower() for match in re.findall(r"[0-9A-Fa-f]{16,}", text)}
-    return [
-        f"build ID {build_id} of {name} does not appear in {log.name}"
+    reported = set()
+    for match in regex.finditer(text):
+        value = match.group(1) if regex.groups else match.group(0)
+        if value:
+            reported.add(value.lower())
+
+    issues = [
+        f"build ID {build_id} of {name} is not reported in {log.name}"
         for name, build_id in sorted(build_ids.items())
-        if build_id not in found
+        if build_id not in reported
     ]
+    expected = set(build_ids.values())
+    issues.extend(
+        f"{log.name} reports build ID {value}, which matches no supplied ELF"
+        for value in sorted(reported - expected)
+    )
+    return issues

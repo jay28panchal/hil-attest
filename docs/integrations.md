@@ -81,9 +81,27 @@ hil-attest verify build/hil-attestation.json \
 ~~~
 
 The log must also be passed as `--evidence`, so its digest is checked first.
-Every ELF artifact that has a build ID must appear in the log as one unbroken
-hex string; upper or lower case both match. A `.hex` or `.bin` has no build ID,
-so supply the ELF.
+Only lines the device prints in the form `build-id: <hex>`, at the start of a
+line, count; upper or lower case both match. The build ID of every ELF artifact
+must be reported, and any reported ID that belongs to none of them fails the
+check, so a board that reboots into another image mid-run is caught too. A
+`.hex` or `.bin` has no build ID, so supply the ELF.
+
+Lines must start with `build-id:` so that host-side text written into the same
+log cannot satisfy the check: a harness that logs what it sends as
+`>> build-id: …` does not count. If your log adds a prefix such as a
+timestamp, give a pattern whose first group is the ID:
+
+~~~console
+hil-attest verify build/hil-attestation.json \
+  --artifact build/zephyr/zephyr.elf \
+  --evidence build/device.log \
+  --require-build-id-in-log build/device.log \
+  --build-id-pattern '^\[[0-9:.,]+\] <inf> main: build-id: ([0-9a-f]+)$'
+~~~
+
+Make the pattern match only lines the board prints, never lines the harness
+writes.
 
 To produce the ID, link with `-Wl,--build-id=sha1`, keep the note in flash and
 print it at boot. With GNU ld:

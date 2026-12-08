@@ -138,7 +138,7 @@ Verification checks the in-toto/Test Result field profile, result consistency,
 embedded metadata integrity, and supplied firmware, JUnit, DUT, and evidence
 files. Optional per-test lists may be omitted as allowed by Test Result v0.1.
 Policy flags can gate on the overall result, embedded board/target, and named
-passing tests. If the firmware prints its GNU build ID at boot,
+passing tests. If the firmware prints a `build-id: <hex>` line at boot,
 `--require-build-id-in-log build/uart.log` checks that the board ran the
 attested ELF (see
 [check which build the board ran](docs/integrations.md#check-which-build-the-board-ran)). An unsigned statement provides integrity linkage, not signer

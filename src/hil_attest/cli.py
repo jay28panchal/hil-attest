@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from . import __version__
-from .buildid import check_build_id_in_log
+from .buildid import DEFAULT_BUILD_ID_PATTERN, check_build_id_in_log
 from .junit import SKIPPED_MODES
 from .attestation import (
     create_statement,
@@ -101,6 +101,15 @@ def _parser() -> argparse.ArgumentParser:
             "which must also be given as --evidence"
         ),
     )
+    verify.add_argument(
+        "--build-id-pattern",
+        default=DEFAULT_BUILD_ID_PATTERN,
+        metavar="REGEX",
+        help=(
+            "line pattern for the build ID the device prints; group 1 is the ID "
+            "(default: a line of the form 'build-id: <hex>')"
+        ),
+    )
 
     export = commands.add_parser(
         "export-predicate",
@@ -155,7 +164,9 @@ def _verify(args: argparse.Namespace) -> int:
         if log.resolve() not in {path.resolve() for path in args.evidence}:
             issues.append(f"{log} must also be given as --evidence")
         else:
-            issues.extend(check_build_id_in_log(args.artifact, log))
+            issues.extend(
+                check_build_id_in_log(args.artifact, log, args.build_id_pattern)
+            )
     if issues:
         print("invalid attestation:", file=sys.stderr)
         for issue in issues:
