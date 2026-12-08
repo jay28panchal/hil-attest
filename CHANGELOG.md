@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+### Fixed
+
+- pytest plugin: the attestation is now written after every other
+  `pytest_sessionfinish` hook. pytest-embedded rewrites the JUnit report in a
+  late hook, so with pytest-embedded the recorded JUnit digest never matched
+  the final file and `verify --junit` failed.
+
+### Added
+
+- pytest plugin: `--hil-attest-board` (and optional `--hil-attest-target`)
+  generate the DUT metadata instead of a `dut.json`. With pytest-embedded the
+  target is taken from its `target` fixture or detected chip, and its services
+  are recorded (`emulated: true` for QEMU, Wokwi or esp-emu). A DUT file whose
+  target differs from the one pytest-embedded used is rejected.
+
 ### Documentation
 
 - `examples/zephyr-qemu/`: the firmware prints its GNU build ID (Zephyr's
@@ -117,7 +134,8 @@ All notable changes to this project are documented here. The format follows
   (pytest-embedded), exercised in CI.
 - CI on Ubuntu, Windows and macOS for Python 3.10 and 3.13.
 
-[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/jay28panchal/hil-attest/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/jay28panchal/hil-attest/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/jay28panchal/hil-attest/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/jay28panchal/hil-attest/compare/v0.2.0...v0.2.1

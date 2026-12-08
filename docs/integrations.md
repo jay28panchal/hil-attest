@@ -15,6 +15,21 @@ hil-attest create \
   --output build/hil-attestation.json
 ~~~
 
+With the hil-attest pytest plugin, the board name is enough; the target and
+the pytest-embedded services come from pytest-embedded itself:
+
+~~~console
+pytest --embedded-services esp,idf --target esp32s3 \
+  --hil-attest-output build/hil-attestation.json \
+  --hil-attest-artifact build/app.bin \
+  --hil-attest-board esp32-s3-devkitc \
+  --hil-attest-evidence build/uart.log
+~~~
+
+The plugin hashes the JUnit report after pytest-embedded has finished
+rewriting it. Multi-DUT sessions with more than one target still need one
+`--hil-attest-dut` file per run.
+
 The same pattern applies to ESP-IDF services, JTAG services, emulators, and
 multi-DUT tests. The DUT metadata should describe whether the run used physical
 hardware or emulation.

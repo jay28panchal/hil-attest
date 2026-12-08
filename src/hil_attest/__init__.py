@@ -3,5 +3,5 @@
 from .attestation import PREDICATE_TYPE, STATEMENT_TYPE
 
 __all__ = ["PREDICATE_TYPE", "STATEMENT_TYPE"]
-__version__ = "0.3.1"
+__version__ = "0.4.0"
 

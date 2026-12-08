@@ -31,7 +31,7 @@ release, its own logs already link the two, and you may not need hil-attest.
 
 ## Status
 
-Version 0.3 is an alpha-quality deterministic statement generator and verifier.
+Version 0.4 is an alpha-quality deterministic statement generator and verifier.
 It does not prove the identity of the machine or operator until its output is
 signed by a trusted system. [examples/zephyr-qemu/](examples/zephyr-qemu/)
 shows signing in GitHub Actions with `actions/attest`.
@@ -114,6 +114,12 @@ next to the attestation (`build/hil-attestation.junit.xml`). It works with
 pytest-embedded, labgrid and plain pytest. Repeat `--hil-attest-artifact` and
 `--hil-attest-evidence` for several files; `--hil-attest-run-url` records a CI
 link and `--hil-attest-force` replaces an existing file.
+Instead of a DUT file, `--hil-attest-board NAME` generates the metadata next to
+the attestation (`build/hil-attestation.dut.json`). With pytest-embedded the
+target chip comes from its `target` fixture (or the chip it detected), and its
+services are recorded, with emulators such as QEMU marked `emulated`; without
+it, pass `--hil-attest-target`. If a DUT file names a different target than
+pytest-embedded used, the attestation is not written.
 `--hil-attest-skipped-as omit` keeps skipped tests out of every test list (see
 [skipped tests](docs/conformance.md#skipped-tests)). If the attestation cannot
 be written, pytest exits with status 3.

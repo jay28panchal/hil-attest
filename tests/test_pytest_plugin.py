@@ -119,10 +119,144 @@ class PytestPluginTests(unittest.TestCase):
         self.assertIn("FAILED to write attestation", run.stdout)
         self.assertEqual(self._pytest(*self._common(), "--hil-attest-force").returncode, 0)
 
+    def test_junit_rewritten_by_another_plugin_is_hashed_after(self) -> None:
+        # pytest-embedded rewrites the JUnit report in a trylast pytest_sessionfinish.
+        (self.root / "conftest.py").write_text(
+            "import pytest\n\n"
+            "class Rewriter:\n"
+            "    @pytest.hookimpl(trylast=True)\n"
+            "    def pytest_sessionfinish(self, session):\n"
+            "        path = session.config.option.xmlpath\n"
+            "        with open(path, 'a', encoding='utf-8') as stream:\n"
+            "            stream.write('<!-- rewritten -->\\n')\n\n"
+            "def pytest_configure(config):\n"
+            "    config.pluginmanager.register(Rewriter())\n",
+            encoding="utf-8",
+        )
+        run = self._pytest(*self._common())
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn("hil-attest: wrote", run.stdout)
+        junit = self.root / "out" / "attestation.junit.xml"
+        self.assertIn("rewritten", junit.read_text(encoding="utf-8"))
+        issues = verify_statement(
+            read_statement(self.root / "out" / "attestation.json"),
+            junit=junit,
+        )
+        self.assertEqual(issues, [])
+
     def test_disabled_without_output_option(self) -> None:
         run = self._pytest()
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertNotIn("hil-attest", run.stdout)
+
+
+EMBEDDED_CONFTEST = """
+import types
+import pytest
+
+@pytest.fixture
+def embedded_services():
+    return {services!r}
+
+@pytest.fixture
+def target():
+    return {target!r}
+
+@pytest.fixture
+def dut(target, embedded_services):
+    return types.SimpleNamespace(target={detected!r})
+"""
+
+EMBEDDED_TESTS = """
+def test_boot(dut):
+    assert dut is not None
+"""
+
+
+@unittest.skipIf(pytest is None, "pytest is not installed")
+class PytestEmbeddedMetadataTests(unittest.TestCase):
+    """Fixtures named like pytest-embedded's stand in for the real plugin."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "test_embedded.py").write_text(EMBEDDED_TESTS, encoding="utf-8")
+        (self.root / "firmware.bin").write_bytes(b"firmware")
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _conftest(self, services="esp,idf", target="esp32s3", detected=None) -> None:
+        (self.root / "conftest.py").write_text(
+            EMBEDDED_CONFTEST.format(services=services, target=target, detected=detected),
+            encoding="utf-8",
+        )
+
+    def _pytest(self, *args: str) -> subprocess.CompletedProcess:
+        return PytestPluginTests._pytest(self, "--hil-attest-output", "out/a.json",
+                                         "--hil-attest-artifact", "firmware.bin", *args)
+
+    def _dut(self) -> dict:
+        return json.loads((self.root / "out" / "a.dut.json").read_text(encoding="utf-8"))
+
+    def test_generates_dut_metadata_from_fixtures(self) -> None:
+        self._conftest()
+        run = self._pytest("--hil-attest-board", "esp32-s3-devkitc")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(
+            self._dut(),
+            {"board": "esp32-s3-devkitc", "target": "esp32s3",
+             "runner": "pytest-embedded", "services": ["esp", "idf"]},
+        )
+        statement = read_statement(self.root / "out" / "a.json")
+        issues = verify_statement(
+            statement,
+            artifacts=[self.root / "firmware.bin"],
+            junit=self.root / "out" / "a.junit.xml",
+            dut=self.root / "out" / "a.dut.json",
+        )
+        self.assertEqual(issues, [])
+
+    def test_auto_target_uses_detected_chip(self) -> None:
+        self._conftest(target="auto", detected="esp32c6")
+        run = self._pytest("--hil-attest-board", "devkit")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(self._dut()["target"], "esp32c6")
+
+    def test_emulated_service_is_marked(self) -> None:
+        self._conftest(services="idf,qemu", target="esp32")
+        run = self._pytest("--hil-attest-board", "qemu-esp32")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIs(self._dut()["emulated"], True)
+
+    def test_dut_file_target_mismatch_fails(self) -> None:
+        self._conftest(target="esp32s3")
+        (self.root / "dut.json").write_text(
+            json.dumps({"board": "devkitc", "target": "ESP32"}), encoding="utf-8"
+        )
+        run = self._pytest("--hil-attest-dut", "dut.json")
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+        self.assertIn("pytest-embedded used 'esp32s3'", run.stdout)
+        (self.root / "dut.json").write_text(
+            json.dumps({"board": "devkitc", "target": "ESP32-S3".replace("-", "")}),
+            encoding="utf-8",
+        )
+        self.assertEqual(self._pytest("--hil-attest-dut", "dut.json").returncode, 0)
+
+    def test_target_option_conflict_and_missing_target(self) -> None:
+        self._conftest(target="esp32s3")
+        run = self._pytest("--hil-attest-board", "b", "--hil-attest-target", "esp32")
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+        self.assertIn("--hil-attest-target is 'esp32'", run.stdout)
+        (self.root / "conftest.py").unlink()
+        (self.root / "test_embedded.py").write_text("def test_ok():\n    pass\n", encoding="utf-8")
+        run = self._pytest("--hil-attest-board", "b", "--hil-attest-force")
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
+        self.assertIn("no target", run.stdout)
+        run = self._pytest("--hil-attest-board", "b", "--hil-attest-target", "nRF52832_xxAA",
+                           "--hil-attest-force")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(self._dut(), {"board": "b", "target": "nRF52832_xxAA", "runner": "pytest"})
 
 
 if __name__ == "__main__":
