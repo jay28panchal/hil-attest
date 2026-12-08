@@ -37,7 +37,7 @@ name.
 ```console
 pip install "hil-attest[pytest]" pyserial
 export HIL_SERIAL_PORT=/dev/ttyUSB0
-export HIL_RESET_CMD="JLinkExe -USB <probe> -device NRF52832_XXAA -if SWD -autoconnect 1 -NoGui 1 -CommandFile reset.jlink"
+export HIL_RESET_CMD="JLinkExe -USB <probe> -device NRF52832_XXAA -if SWD -speed 4000 -autoconnect 1 -NoGui 1 -CommandFile reset.jlink"
 export HIL_UART_LOG=build/uart.log
 pytest --hil-attest-output build/hil-attestation.json \
   --hil-attest-artifact build/nrf52832_xxaa.hex \
@@ -75,3 +75,39 @@ The firmware image is not committed. Its SHA-256 is
 with a different toolchain will produce a different digest.
 
 The statement is unsigned: it ran on a local bench, not a GitHub runner.
+
+## Build ID check: did the board run the attested build?
+
+Recorded on 2026-12-08 on the same board. [build-id.patch](build-id.patch)
+links the example with `-Wl,--build-id=sha1`, keeps the build ID note in
+flash and prints it after the banner:
+
+```text
+UART example started.
+build-id: d1a1ac571147d7b9b8429682fdef177ed9a5bb18
+```
+
+Two runs, both attested against the patched build (`firmware.hex`, sha256
+`97938e38…1472`, and its ELF):
+
+| Run | Image on the board | Tests | `verify --require-result PASSED` | `+ --require-build-id-in-log uart.log` |
+|---|---|---|---|---|
+| [matching/](evidence-build-id/matching/) | the patched build | 4 passed | valid | valid |
+| [stale/](evidence-build-id/stale/) | the earlier, unpatched build | 4 passed | valid | rejected: build ID not in `uart.log` |
+
+The stale run is the case the digests alone cannot catch: the tests behave
+the same on both images, so the attestation looks correct while the board ran
+different firmware. Only the build ID printed by the board shows it.
+
+```console
+hil-attest verify hil-attestation.json \
+  --artifact firmware.hex --artifact firmware.elf \
+  --junit hil-attestation.junit.xml --dut dut.json --evidence uart.log \
+  --require-result PASSED --require-build-id-in-log uart.log
+```
+
+The firmware files are not committed: the image is built from Nordic SDK code
+under Nordic's license, and the ELF's debug information contains local build
+paths. Apply the patch to the example and build it to get your own image and
+build ID; the attestations here can still be checked against their JUnit, DUT
+and log files.

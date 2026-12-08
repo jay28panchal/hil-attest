@@ -15,6 +15,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Documentation
 
+- `examples/nrf52-uart/`: a recorded build ID run on the nRF52832 board. The
+  matching image passes `--require-build-id-in-log`; an older image passes all
+  tests and the other gates but is rejected by the build ID check. The
+  example's J-Link reset command now passes `-speed`, without which JLinkExe
+  waits for input.
 - README: a "Who it is for" section (HIL labs outside the build pipeline,
   evidence handed to others).
 - `docs/integrations.md`: "Build files to keep" — attest the ELF with the

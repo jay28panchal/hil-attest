@@ -181,6 +181,7 @@ examples:
 | [examples/stm32/](examples/stm32/) | NUCLEO-F446RE | Ceedling/Unity | PASSED |
 | [examples/esp32/](examples/esp32/) | ESP32-DevKitC | pytest-embedded (ESP-IDF) | WARNED (one skipped test) |
 | [examples/nrf52-uart/](examples/nrf52-uart/) | nRF52832 board, J-Link + USB-UART | pytest + hil-attest plugin | FAILED (board restarted during the soak test) |
+| [examples/nrf52-uart/](examples/nrf52-uart/#build-id-check-did-the-board-run-the-attested-build) | nRF52832 board, build ID printed at boot | pytest + hil-attest plugin | PASSED; a run on an older image is rejected by `--require-build-id-in-log` |
 | [examples/zephyr-qemu/](examples/zephyr-qemu/) | qemu_cortex_m3 (emulated) | Zephyr Twister in GitHub Actions | PASSED, signed with `actions/attest` |
 
 `examples/zephyr-qemu/` runs in CI on every change and publishes a signed

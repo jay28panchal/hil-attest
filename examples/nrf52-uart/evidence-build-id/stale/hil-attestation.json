@@ -1,0 +1,51 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "predicate": {
+    "configuration": [
+      {
+        "content": "eyJib2FyZCI6Im5yZjUyODMyLWJvYXJkIiwiZmlybXdhcmVfc291cmNlIjoiblJGNSBTREsgMTcuMS4wIGV4YW1wbGVzL3BlcmlwaGVyYWwvdWFydCwgQk9BUkRfQ1VTVE9NIiwicHJvYmUiOiJKLUxpbmsgKFNXRCkiLCJydW5uZXIiOiJweXRlc3QgKyBweXNlcmlhbCBvbiBhIExpbnV4IGhvc3QiLCJ0YXJnZXQiOiJuUkY1MjgzMl94eEFBIiwidHJhbnNwb3J0IjoiRlQyMzJSIFVTQi1VQVJULCAxMTUyMDAgOE4xLCBUWCBQMC4wOSAvIFJYIFAwLjExIn0=",
+        "digest": {
+          "sha256": "bf85d020104b47f647e33ddef06f93fc2a6332964b65e124df00a5b853f51bf8"
+        },
+        "mediaType": "application/json",
+        "name": "dut/dut.json"
+      },
+      {
+        "digest": {
+          "sha256": "212964ba4794986b06d94fb6c322a47a4a761d15f7f9c14204a0329937dff935"
+        },
+        "name": "junit/hil-attestation.junit.xml"
+      },
+      {
+        "digest": {
+          "sha256": "32f100e3b4009054b8612e369bc4d446aaaf90c4ca162e359df9f0bdffaadfac"
+        },
+        "name": "evidence/uart.log"
+      }
+    ],
+    "failedTests": [],
+    "passedTests": [
+      "test_uart_example::test_boot_banner",
+      "test_uart_example::test_echo_roundtrip",
+      "test_uart_example::test_echo_soak_without_reset",
+      "test_uart_example::test_quit_stops_echo"
+    ],
+    "result": "PASSED",
+    "warnedTests": []
+  },
+  "predicateType": "https://in-toto.io/attestation/test-result/v0.1",
+  "subject": [
+    {
+      "digest": {
+        "sha256": "97938e384543f9e739e4c0f8345e732d8c62150b1203fa7ed6dfd16008cc1472"
+      },
+      "name": "firmware.hex"
+    },
+    {
+      "digest": {
+        "sha256": "90a682b0ac5baf2d5c6b5d0c1adae02b060885e436eb585b326cff14a5571906"
+      },
+      "name": "firmware.elf"
+    }
+  ]
+}

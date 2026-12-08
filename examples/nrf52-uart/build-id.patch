@@ -1,0 +1,56 @@
+--- a/main.c
++++ b/main.c
+@@ -133,6 +133,21 @@
+ /**
+  * @brief Function for main application entry.
+  */
++extern const uint8_t __build_id_start[];
++
++static void print_build_id(void)
++{
++    const uint32_t *note = (const uint32_t *)__build_id_start;
++    const uint8_t *id = __build_id_start + 16;
++
++    printf("build-id: ");
++    for (uint32_t i = 0; i < note[1]; i++)
++    {
++        printf("%02x", id[i]);
++    }
++    printf("\r\n");
++}
++
+ int main(void)
+ {
+     uint32_t err_code;
+@@ -165,6 +180,7 @@
+ 
+ #ifndef ENABLE_LOOPBACK_TEST
+     printf("\r\nUART example started.\r\n");
++    print_build_id();
+ 
+     while (true)
+     {
+--- a/pca10040/blank/armgcc/Makefile
++++ b/pca10040/blank/armgcc/Makefile
+@@ -114,6 +114,7 @@
+ LDFLAGS += -mfloat-abi=hard -mfpu=fpv4-sp-d16
+ # let linker dump unused sections
+ LDFLAGS += -Wl,--gc-sections
++LDFLAGS += -Wl,--build-id=sha1
+ # use newlib in nano version
+ LDFLAGS += --specs=nano.specs
+ 
+--- a/pca10040/blank/armgcc/uart_gcc_nrf52.ld
++++ b/pca10040/blank/armgcc/uart_gcc_nrf52.ld
+@@ -51,6 +51,11 @@
+     KEEP(*(SORT(.log_backends*)))
+     PROVIDE(__stop_log_backends = .);
+   } > FLASH
++  .note.gnu.build-id :
++  {
++    PROVIDE(__build_id_start = .);
++    KEEP(*(.note.gnu.build-id))
++  } > FLASH
+     .nrf_balloc :
+   {
+     PROVIDE(__start_nrf_balloc = .);
