@@ -67,6 +67,54 @@ that build, so a crash or an overflow seen during the run can be read against
 it later. Archive both files with the attestation; their recorded digests
 show they are the files that went with that run.
 
+## Check which build the board ran
+
+The digests prove which files the attestation names, not that the board was
+running that build. If the firmware prints its GNU build ID at boot, `verify`
+can check that the ID in the attested ELF appears in the device log:
+
+~~~console
+hil-attest verify build/hil-attestation.json \
+  --artifact build/zephyr/zephyr.elf \
+  --evidence build/uart.log \
+  --require-build-id-in-log build/uart.log
+~~~
+
+The log must also be passed as `--evidence`, so its digest is checked first.
+Every ELF artifact that has a build ID must appear in the log as one unbroken
+hex string; upper or lower case both match. A `.hex` or `.bin` has no build ID,
+so supply the ELF.
+
+To produce the ID, link with `-Wl,--build-id=sha1`, keep the note in flash and
+print it at boot. With GNU ld:
+
+~~~ld
+.note.gnu.build-id : {
+  PROVIDE(__build_id_start = .);
+  KEEP(*(.note.gnu.build-id))
+} > FLASH
+~~~
+
+~~~c
+extern const uint8_t __build_id_start[];
+
+void print_build_id(void)
+{
+	const uint32_t *note = (const uint32_t *)__build_id_start;
+	const uint8_t *id = __build_id_start + 16; /* after the 12-byte header and "GNU\0" */
+
+	printf("build-id: ");
+	for (uint32_t i = 0; i < note[1]; i++) {
+		printf("%02x", id[i]);
+	}
+	printf("\n");
+}
+~~~
+
+Use the output function your firmware already has in place of `printf`. The ID
+changes whenever the linked program changes, so a board still running an older
+image fails the check.
+
 ## Signing
 
 `hil-attest create` writes an unsigned statement. Sign it with a controlled

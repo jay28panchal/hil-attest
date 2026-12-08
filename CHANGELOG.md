@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `verify --require-build-id-in-log LOG`: reads the GNU build ID from each ELF
+  artifact and requires it in a device log that is also given as `--evidence`,
+  so a run on a board still holding an older image fails the gate. No new
+  dependency.
+
 ### Documentation
 
 - README: a "Who it is for" section (HIL labs outside the build pipeline,

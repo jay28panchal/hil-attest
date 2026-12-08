@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 from . import __version__
+from .buildid import check_build_id_in_log
 from .junit import SKIPPED_MODES
 from .attestation import (
     create_statement,
@@ -91,6 +92,15 @@ def _parser() -> argparse.ArgumentParser:
         default=[],
         help="require a named test to appear in passedTests; repeat as needed",
     )
+    verify.add_argument(
+        "--require-build-id-in-log",
+        type=_path,
+        metavar="LOG",
+        help=(
+            "require the GNU build ID of each ELF --artifact to appear in LOG, "
+            "which must also be given as --evidence"
+        ),
+    )
 
     export = commands.add_parser(
         "export-predicate",
@@ -140,6 +150,12 @@ def _verify(args: argparse.Namespace) -> int:
                 required_passed_tests=args.require_passed_test,
             )
         )
+    if not issues and args.require_build_id_in_log:
+        log = args.require_build_id_in_log
+        if log.resolve() not in {path.resolve() for path in args.evidence}:
+            issues.append(f"{log} must also be given as --evidence")
+        else:
+            issues.extend(check_build_id_in_log(args.artifact, log))
     if issues:
         print("invalid attestation:", file=sys.stderr)
         for issue in issues:
