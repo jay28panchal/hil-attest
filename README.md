@@ -124,6 +124,40 @@ pytest-embedded used, the attestation is not written.
 [skipped tests](docs/conformance.md#skipped-tests)). If the attestation cannot
 be written, pytest exits with status 3.
 
+## GitHub Action
+
+In GitHub Actions, one step creates the attestation, applies the release gate
+and, if the gate passes, signs it with `actions/attest`:
+
+~~~yaml
+permissions:
+  contents: read
+  id-token: write      # only for sign: true
+  attestations: write  # only for sign: true
+
+steps:
+  # ... build, flash and run the hardware tests ...
+  - uses: jay28panchal/hil-attest@v0
+    with:
+      artifacts: |
+        build/zephyr/zephyr.hex
+        build/zephyr/zephyr.elf
+      junit: build/test-results.xml
+      dut: dut.json
+      evidence: build/uart.log
+      require-result: PASSED
+      require-board: nrf52840dk_nrf52840
+      require-build-id-in-log: build/uart.log
+      sign: true
+~~~
+
+The action installs hil-attest into its own virtual environment (Python 3.10+
+on the runner, Linux, Windows or macOS) and records the workflow run URL. A
+failed gate fails the step and nothing is signed. Outputs: `result`,
+`attestation`, `predicate`, `attestation-url`. All inputs are listed in
+[action.yml](action.yml); pin a release tag or commit SHA in release workflows.
+[examples/zephyr-qemu/](examples/zephyr-qemu/) uses it.
+
 ## Verify
 
 ~~~console

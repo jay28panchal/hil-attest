@@ -5,6 +5,8 @@ on:
     paths:
       - "examples/zephyr-qemu/**"
       - "src/**"
+      - "action.yml"
+      - "action/**"
       - ".github/workflows/zephyr-qemu.yml"
   workflow_dispatch:
 
@@ -56,10 +58,7 @@ jobs:
           west twister -T app -p qemu_cortex_m3 \
             --outdir "$OUT/twister" --inline-logs -v
 
-      - name: Install hil-attest from this commit
-        run: python -m pip install ./hil-attest
-
-      - name: Create the Test Result attestation
+      - name: Collect the build and test files
         run: |
           build=$(dirname "$(find "$OUT/twister" -path '*hil_attest.firmware*' -name zephyr.elf | head -1)")
           log=$(find "$OUT/twister" -path '*hil_attest.firmware*' -name handler.log | head -1)
@@ -68,39 +67,35 @@ jobs:
           cp "$log" "$OUT/evidence/qemu-console.log"
           cp "$OUT/twister/twister_report.xml" "$OUT/evidence/twister_report.xml"
           cp hil-attest/examples/zephyr-qemu/dut.json "$OUT/evidence/dut.json"
-          cd "$OUT/evidence"
-          hil-attest create \
-            --artifact zephyr.elf \
-            --junit twister_report.xml \
-            --dut dut.json \
-            --evidence qemu-console.log \
-            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
-            --output hil-attestation.json
-          hil-attest inspect hil-attestation.json
-          hil-attest export-predicate hil-attestation.json --output hil-predicate.json
+          grep -m1 '^build-id:' "$OUT/evidence/qemu-console.log"
 
-      - name: Release gate
-        working-directory: out/evidence
-        run: |
-          grep -m1 '^build-id:' qemu-console.log
-          hil-attest verify hil-attestation.json \
-            --artifact zephyr.elf \
-            --junit twister_report.xml \
-            --dut dut.json \
-            --evidence qemu-console.log \
-            --require-result PASSED \
-            --require-board qemu_cortex_m3 \
-            --require-passed-test hil_attest.firmware::hil_attest.firmware.firmware.crc16_check_value \
-            --require-passed-test hil_attest.firmware::hil_attest.firmware.firmware.ringbuf_wraps_and_rejects_overflow \
-            --require-passed-test hil_attest.firmware::hil_attest.firmware.firmware.kernel_uptime_advances \
-            --require-build-id-in-log qemu-console.log
-
-      - name: Sign and publish the Test Result
-        uses: actions/attest@v4
+      - name: Attest, gate and sign with the hil-attest action from this commit
+        id: hil
+        uses: ./hil-attest
         with:
-          subject-path: out/evidence/zephyr.elf
-          predicate-type: https://in-toto.io/attestation/test-result/v0.1
-          predicate-path: out/evidence/hil-predicate.json
+          artifacts: out/evidence/zephyr.elf
+          junit: out/evidence/twister_report.xml
+          dut: out/evidence/dut.json
+          evidence: out/evidence/qemu-console.log
+          output: out/evidence/hil-attestation.json
+          require-result: PASSED
+          require-board: qemu_cortex_m3
+          require-passed-tests: |
+            hil_attest.firmware::hil_attest.firmware.firmware.crc16_check_value
+            hil_attest.firmware::hil_attest.firmware.firmware.ringbuf_wraps_and_rejects_overflow
+            hil_attest.firmware::hil_attest.firmware.firmware.kernel_uptime_advances
+          require-build-id-in-log: out/evidence/qemu-console.log
+          sign: true
+
+      - name: Show the action outputs
+        env:
+          RESULT: ${{ steps.hil.outputs.result }}
+          URL: ${{ steps.hil.outputs.attestation-url }}
+        run: |
+          echo "result=$RESULT"
+          echo "attestation-url=$URL"
+          test "$RESULT" = PASSED
+          test -n "$URL"
 
       - name: Verify the signed attestation
         working-directory: out/evidence

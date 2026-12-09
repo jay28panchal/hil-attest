@@ -156,7 +156,8 @@ image fails the check.
 
 `hil-attest create` writes an unsigned statement. Sign it with a controlled
 signing system only after local verification; `examples/zephyr-qemu/` signs
-the predicate with `actions/attest` in GitHub Actions. Verification policy
+the predicate with `actions/attest` in GitHub Actions through the
+[hil-attest action](../README.md#github-action). Verification policy
 must check signer identity as well as the firmware digest, DUT configuration,
 and required tests.
 

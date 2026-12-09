@@ -61,3 +61,49 @@ jobs:
             echo "policy gate should reject a WARNED run" >&2
             exit 1
           fi
+
+  action:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Action on a passing run
+        id: pass
+        uses: ./
+        with:
+          artifacts: examples/stm32/firmware.bin
+          junit: examples/stm32/results.xml
+          dut: examples/stm32/dut.json
+          evidence: examples/stm32/uart.log
+          output: build/stm32-attestation.json
+          require-result: PASSED
+          require-target: STM32F446RE
+      - name: Action on a WARNED run with a PASSED gate
+        id: gate
+        continue-on-error: true
+        uses: ./
+        with:
+          artifacts: examples/esp32/firmware.bin
+          junit: examples/esp32/results.xml
+          dut: examples/esp32/dut.json
+          evidence: examples/esp32/uart.log
+          output: build/esp32-attestation.json
+          require-result: PASSED
+      - name: Check the action outputs
+        shell: bash
+        env:
+          PASS_RESULT: ${{ steps.pass.outputs.result }}
+          PREDICATE: ${{ steps.pass.outputs.predicate }}
+          GATE_OUTCOME: ${{ steps.gate.outcome }}
+          GATE_RESULT: ${{ steps.gate.outputs.result }}
+        run: |
+          test "$PASS_RESULT" = PASSED
+          test -f "$PREDICATE"
+          test "$GATE_OUTCOME" = failure
+          test "$GATE_RESULT" = WARNED

@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Action (`uses: jay28panchal/hil-attest@v0`): creates the
+  attestation, applies the `verify` release gates (result, board, target,
+  named tests, build ID in a log), exports the predicate and, with
+  `sign: true`, signs it with `actions/attest` only when the gate passes.
+  Runs on Linux, Windows and macOS runners; the Zephyr QEMU example uses it.
+
+### Changed
+
+- The release workflow now runs only for full version tags (`v1.2.3`), so a
+  moving major tag such as `v0` does not start a release.
+
 ### Documentation
 
 - `examples/nrf52-uart/`: the 2026-12-07 mid-soak reset is explained. It was

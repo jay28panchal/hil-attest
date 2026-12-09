@@ -18,17 +18,29 @@ permissions:
 
 steps:
   - uses: actions/checkout@v7
-  - name: Check out a pinned hil-attest revision
-    uses: actions/checkout@v7
+  # ... build, flash and run the hardware tests ...
+  - name: Attest, gate and sign the HIL Test Result
+    id: hil
+    uses: jay28panchal/hil-attest@PINNED_RELEASE_OR_COMMIT
     with:
-      repository: jay28panchal/hil-attest
-      ref: PINNED_RELEASE_OR_COMMIT
-      path: .hil-attest
-  - uses: actions/setup-python@v7
-    with:
-      python-version: "3.13"
+      artifacts: build/firmware.bin
+      junit: build/hil-results.xml
+      dut: build/dut.json
+      evidence: build/uart.log
+      require-result: PASSED
+      sign: true
+~~~
+
+The action runs `hil-attest create`, `verify` with the `require-*` gates and
+`export-predicate`, then passes only the predicate to `actions/attest`. If the
+gate fails, nothing is signed. `steps.hil.outputs.attestation-url` links the
+signed record.
+
+Without the action, the same steps are:
+
+~~~yaml
   - name: Install hil-attest
-    run: python -m pip install ./.hil-attest
+    run: python -m pip install hil-attest==PINNED_VERSION
   - name: Create HIL Test Result
     shell: bash
     run: |
@@ -39,6 +51,7 @@ steps:
         --evidence build/uart.log \
         --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
         --output build/hil-statement.json
+      hil-attest verify build/hil-statement.json --require-result PASSED
       hil-attest export-predicate build/hil-statement.json \
         --output build/hil-predicate.json
   - name: Sign and publish Test Result
@@ -50,7 +63,7 @@ steps:
 ~~~
 
 Replace `PINNED_RELEASE_OR_COMMIT` with a reviewed release tag or full commit
-SHA. Do not execute an unpinned moving branch in a release workflow.
+SHA, and `PINNED_VERSION` with a released version. Do not execute an unpinned moving branch in a release workflow.
 
 Artifact attestations are available for public repositories on current GitHub
 plans. Private repositories have additional plan requirements. Keep the

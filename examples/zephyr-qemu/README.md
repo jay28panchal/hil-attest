@@ -6,12 +6,14 @@ that runs under Twister on the emulated `qemu_cortex_m3` board. The workflow
 shows the whole path from test run to a signed, verifiable Test Result:
 
 1. Twister builds the app against Zephyr v4.5.0 and runs it in QEMU.
-2. `hil-attest create` binds `zephyr.elf` to the Twister
-   JUnit report, `dut.json` and the QEMU console log.
-3. `hil-attest verify` gates on `PASSED`, board `qemu_cortex_m3`, the three
-   test names, kept in the workflow rather than taken from the run, and the
-   build ID the firmware prints (`--require-build-id-in-log`).
-4. `actions/attest` signs the predicate with Sigstore and records it on GitHub.
+2. The [hil-attest action](../../action.yml) from the same commit binds
+   `zephyr.elf` to the Twister JUnit report, `dut.json` and the QEMU console
+   log.
+3. Its gate requires `PASSED`, board `qemu_cortex_m3`, the three test names,
+   kept in the workflow rather than taken from the run, and the build ID the
+   firmware prints (`require-build-id-in-log`).
+4. With `sign: true` it passes the predicate to `actions/attest`, which signs
+   it with Sigstore and records it on GitHub.
 5. `gh attestation verify` checks the signature and prints the result.
 
 The run is emulated, and `dut.json` says so (`"emulated": true`). For a run on
@@ -56,4 +58,4 @@ west twister -T app -p qemu_cortex_m3 --outdir twister-out
 ~~~
 
 Then run `hil-attest create` on `twister-out/twister_report.xml` and the
-build's `zephyr.elf`, as the workflow does.
+build's `zephyr.elf` (the workflow does this with the hil-attest action).

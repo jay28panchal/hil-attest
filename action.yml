@@ -1,0 +1,122 @@
+name: hil-attest
+description: >
+  Bind firmware, JUnit results, DUT metadata and logs into an in-toto Test
+  Result, gate on it, and optionally sign it with GitHub artifact attestations.
+author: Jay Panchal
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  artifacts:
+    description: Firmware files that were tested, one per line (BIN, HEX, ELF or image).
+    required: true
+  junit:
+    description: JUnit XML report of the test run.
+    required: true
+  dut:
+    description: DUT metadata JSON file (board and target are required).
+    required: true
+  evidence:
+    description: Extra evidence files such as UART or RTT logs, one per line.
+    required: false
+    default: ""
+  output:
+    description: Path of the attestation statement to write.
+    required: false
+    default: hil-attestation.json
+  run-url:
+    description: Link recorded in the attestation. Defaults to this workflow run; "none" leaves it out.
+    required: false
+    default: ""
+  skipped-as:
+    description: How skipped tests are listed, "warned" or "omit".
+    required: false
+    default: warned
+  require-result:
+    description: Fail unless the overall result is this value (PASSED, WARNED or FAILED).
+    required: false
+    default: ""
+  require-board:
+    description: Fail unless the DUT board is this value.
+    required: false
+    default: ""
+  require-target:
+    description: Fail unless the DUT target is this value.
+    required: false
+    default: ""
+  require-passed-tests:
+    description: Test names that must be in passedTests, one per line.
+    required: false
+    default: ""
+  require-build-id-in-log:
+    description: Log file (also listed in evidence) that must contain the build ID of every ELF artifact.
+    required: false
+    default: ""
+  build-id-pattern:
+    description: Regular expression for the build ID line; group 1 is the ID.
+    required: false
+    default: ""
+  sign:
+    description: Sign and publish the Test Result with actions/attest after the gate passes. Needs id-token and attestations write permissions.
+    required: false
+    default: "false"
+  hil-attest-version:
+    description: Install this hil-attest version from PyPI instead of the action's own source.
+    required: false
+    default: ""
+  python:
+    description: Python interpreter used to create the tool's virtual environment.
+    required: false
+    default: ""
+
+outputs:
+  attestation:
+    description: Path of the attestation statement.
+    value: ${{ steps.run.outputs.attestation }}
+  predicate:
+    description: Path of the exported Test Result predicate.
+    value: ${{ steps.run.outputs.predicate }}
+  result:
+    description: Overall test result (PASSED, WARNED or FAILED).
+    value: ${{ steps.run.outputs.result }}
+  attestation-url:
+    description: URL of the signed attestation, when sign is true.
+    value: ${{ steps.sign.outputs.attestation-url }}
+  bundle-path:
+    description: Path of the Sigstore bundle, when sign is true.
+    value: ${{ steps.sign.outputs.bundle-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Create, verify and gate the Test Result
+      id: run
+      shell: bash
+      env:
+        HA_SOURCE: ${{ github.action_path }}
+        HA_VERSION: ${{ inputs.hil-attest-version }}
+        HA_PYTHON: ${{ inputs.python }}
+        HA_ARTIFACTS: ${{ inputs.artifacts }}
+        HA_JUNIT: ${{ inputs.junit }}
+        HA_DUT: ${{ inputs.dut }}
+        HA_EVIDENCE: ${{ inputs.evidence }}
+        HA_OUTPUT: ${{ inputs.output }}
+        HA_RUN_URL: ${{ inputs.run-url }}
+        HA_SKIPPED_AS: ${{ inputs.skipped-as }}
+        HA_REQUIRE_RESULT: ${{ inputs.require-result }}
+        HA_REQUIRE_BOARD: ${{ inputs.require-board }}
+        HA_REQUIRE_TARGET: ${{ inputs.require-target }}
+        HA_REQUIRE_PASSED_TESTS: ${{ inputs.require-passed-tests }}
+        HA_BUILD_ID_LOG: ${{ inputs.require-build-id-in-log }}
+        HA_BUILD_ID_PATTERN: ${{ inputs.build-id-pattern }}
+      run: bash "$HA_SOURCE/action/run.sh"
+
+    - name: Sign and publish the Test Result
+      id: sign
+      if: inputs.sign == 'true'
+      uses: actions/attest@v4
+      with:
+        subject-path: ${{ steps.run.outputs.subjects }}
+        predicate-type: https://in-toto.io/attestation/test-result/v0.1
+        predicate-path: ${{ steps.run.outputs.predicate }}
