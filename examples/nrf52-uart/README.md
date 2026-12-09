@@ -47,6 +47,18 @@ pytest --hil-attest-output build/hil-attestation.json \
 
 `reset.jlink` contains `r`, `g` and `exit` on separate lines.
 
+If the board may still run a watchdog started by its previous firmware (see
+below), also set `HIL_WDT_CMD` to a command that reads `WDT.RUNSTATUS`:
+
+```console
+export HIL_WDT_CMD="JLinkExe -USB <probe> -device NRF52832_XXAA -if SWD -speed 4000 -autoconnect 1 -NoGui 1 -CommandFile wdt.jlink"
+```
+
+Before the reset, the harness polls it every 2 s until the watchdog has
+stopped, writes `## watchdog stopped (waited N s)` to the UART log and fails
+after `HIL_WDT_WAIT_S` seconds (default 60). Any command works if it prints
+the register as `40010400 = <8 hex digits>`, as [wdt.jlink](wdt.jlink) does.
+
 ## Recorded result: FAILED
 
 [evidence/](evidence/) holds the attestation from the run on 2026-12-07, its
@@ -77,6 +89,11 @@ test. The fix belongs in the bench procedure: after flashing over firmware
 that used the watchdog, power-cycle the board or wait until `WDT.RUNSTATUS`
 (`0x40010400`) reads 0 before running the tests. A J-Link pin reset does not
 help on a board whose `UICR.PSELRESET` leaves the reset pin unconnected.
+
+`HIL_WDT_CMD` (above) does the wait. Checked on 2026-12-09: the example was
+flashed over the previous firmware with its watchdog still running; the
+harness waited 15 s while the watchdog reset the board, then all 4 tests
+passed with one banner in the log and no reset during the soak.
 
 This is the case the tool exists for: the statement is valid, it is bound to
 the exact image, and a release gate rejects it.

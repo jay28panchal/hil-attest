@@ -14,6 +14,11 @@ All notable changes to this project are documented here. The format follows
   `sign: true`, signs it with `actions/attest` only when the gate passes.
   Runs on Linux, Windows and macOS runners; the Zephyr QEMU example uses it.
 
+- `examples/nrf52-uart/`: `HIL_WDT_CMD` makes the harness wait until the
+  previous firmware's watchdog has stopped before resetting the board, so a
+  watchdog reset cannot land in the soak test (`HIL_WDT_WAIT_S`, default
+  60 s; `wdt.jlink` reads `WDT.RUNSTATUS`). Bench-checked on an nRF52832.
+
 ### Changed
 
 - The release workflow now runs only for full version tags (`v1.2.3`), so a
