@@ -85,7 +85,7 @@ while IFS= read -r t; do verify+=(--require-passed-test "$t"); done < <(lines "$
 [ -n "${HA_BUILD_ID_PATTERN:-}" ] && verify+=(--build-id-pattern "$HA_BUILD_ID_PATTERN")
 
 if ! ha "${verify[@]}"; then
-  die "release gate rejected the run (result $result); nothing was signed"
+  die "release gate rejected the run (reasons above; test result $result); nothing was signed"
 fi
 
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
