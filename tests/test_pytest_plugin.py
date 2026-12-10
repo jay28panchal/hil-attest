@@ -217,6 +217,18 @@ class PytestEmbeddedMetadataTests(unittest.TestCase):
     def _dut(self) -> dict:
         return json.loads((self.root / "out" / "a.dut.json").read_text(encoding="utf-8"))
 
+    def test_installed_but_unused_pytest_embedded_is_plain_pytest(self) -> None:
+        (self.root / "conftest.py").write_text(
+            "class Stub:\n    pass\n\n"
+            "def pytest_addhooks(pluginmanager):\n"
+            "    pluginmanager.register(Stub(), 'pytest_embedded')\n",
+            encoding="utf-8",
+        )
+        (self.root / "test_embedded.py").write_text("def test_ok():\n    pass\n", encoding="utf-8")
+        run = self._pytest("--hil-attest-board", "b", "--hil-attest-target", "esp32s3")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(self._dut(), {"board": "b", "target": "esp32s3", "runner": "pytest"})
+
     def test_generates_dut_metadata_from_fixtures(self) -> None:
         self._conftest()
         run = self._pytest("--hil-attest-board", "esp32-s3-devkitc")

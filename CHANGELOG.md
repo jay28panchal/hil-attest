@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-10
+
+### Fixed
+
+- The pytest plugin recorded `runner: pytest-embedded` in generated DUT
+  metadata whenever pytest-embedded was installed, even for runs that never
+  used it (for example labgrid tests on a machine that also has
+  pytest-embedded). It now says `pytest-embedded` only when its fixtures were
+  used.
+
 ## [0.5.0] - 2026-12-10
 
 ### Added
@@ -174,7 +184,8 @@ All notable changes to this project are documented here. The format follows
   (pytest-embedded), exercised in CI.
 - CI on Ubuntu, Windows and macOS for Python 3.10 and 3.13.
 
-[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/jay28panchal/hil-attest/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/jay28panchal/hil-attest/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/jay28panchal/hil-attest/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/jay28panchal/hil-attest/compare/v0.3.0...v0.3.1

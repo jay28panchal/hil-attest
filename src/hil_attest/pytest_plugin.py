@@ -108,7 +108,6 @@ def pytest_configure(config: pytest.Config) -> None:
     config.stash[_OBSERVED] = {
         "targets": set(),
         "services": set(),
-        "embedded": config.pluginmanager.hasplugin("pytest_embedded"),
     }
 
 
@@ -166,7 +165,9 @@ def _dut_file(settings: dict, observed: dict) -> Path:
         )
     metadata = {"board": settings["board"], "target": target}
     services = sorted(observed["services"])
-    metadata["runner"] = "pytest-embedded" if services or observed["embedded"] else "pytest"
+    # Installed is not enough: only a run that used its fixtures counts as pytest-embedded.
+    used = services or observed["targets"]
+    metadata["runner"] = "pytest-embedded" if used else "pytest"
     if services:
         metadata["services"] = services
         if _EMULATED_SERVICES.intersection(services):
