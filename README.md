@@ -1,5 +1,7 @@
 # hil-attest
 
+[![PyPI](https://img.shields.io/pypi/v/hil-attest)](https://pypi.org/project/hil-attest/) [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-hil--attest-blue?logo=github)](https://github.com/marketplace/actions/hil-attest)
+
 Create reproducible, vendor-neutral evidence that a specific firmware artifact
 was exercised by a specific hardware-in-the-loop test run.
 
