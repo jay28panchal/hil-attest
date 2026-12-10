@@ -1,7 +1,7 @@
 name: hil-attest
 description: >
   Bind firmware, JUnit results, DUT metadata and logs into an in-toto Test
-  Result, gate on it, and optionally sign it with GitHub artifact attestations.
+  Result, gate on it, and optionally sign it.
 author: Jay Panchal
 branding:
   icon: check-circle

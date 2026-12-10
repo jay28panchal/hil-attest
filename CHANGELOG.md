@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows
 
 - The release workflow now runs only for full version tags (`v1.2.3`), so a
   moving major tag such as `v0` does not start a release.
+- The action's description is shorter (under 125 characters) so it fits a
+  GitHub Marketplace listing.
 
 ### Documentation
 
