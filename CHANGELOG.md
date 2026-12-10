@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- README "Try it in one minute": a no-hardware walkthrough with the STM32
+  sample (create, verify, then a changed firmware file is rejected) and an
+  animated terminal SVG.
+
 ## [0.5.1] - 2026-12-10
 
 ### Fixed

@@ -9,6 +9,29 @@ artifacts, and optional UART/RTT logs into an
 statement. It also validates the statement and recomputes firmware digests
 offline.
 
+## Try it in one minute
+
+No hardware needed: the repository has sample STM32 test output.
+
+![hil-attest creates an attestation, verifies it, then rejects a changed firmware file](docs/img/quickstart.svg)
+
+~~~console
+git clone https://github.com/jay28panchal/hil-attest && cd hil-attest
+python -m pip install hil-attest
+cp examples/stm32/firmware.bin firmware.bin
+hil-attest create --artifact firmware.bin --junit examples/stm32/results.xml \
+  --dut examples/stm32/dut.json --evidence examples/stm32/uart.log \
+  --output attestation.json
+hil-attest verify attestation.json --artifact firmware.bin \
+  --require-result PASSED --require-target STM32F446RE      # valid attestation
+echo patched >> firmware.bin
+hil-attest verify attestation.json --artifact firmware.bin  # artifact digest mismatch
+~~~
+
+The attestation records the firmware hash, the JUnit result, the board and the
+log. `verify` rejects a changed firmware file, and changed results or logs when
+you pass them with `--junit` and `--evidence`.
+
 ## Why this exists
 
 Build provenance answers “where did this binary come from?” Hardware test
@@ -31,7 +54,7 @@ release, its own logs already link the two, and you may not need hil-attest.
 
 ## Status
 
-Version 0.4 is an alpha-quality deterministic statement generator and verifier.
+Version 0.5 is an alpha-quality deterministic statement generator and verifier.
 It does not prove the identity of the machine or operator until its output is
 signed by a trusted system. [examples/zephyr-qemu/](examples/zephyr-qemu/)
 shows signing in GitHub Actions with `actions/attest`.
