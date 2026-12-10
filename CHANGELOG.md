@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
 ### Added
 
 - `--artifact-root DIR` (`create`, `verify`), `--hil-attest-artifact-root` and
@@ -32,6 +34,10 @@ All notable changes to this project are documented here. The format follows
   moving major tag such as `v0` does not start a release.
 - The action's description is shorter (under 125 characters) so it fits a
   GitHub Marketplace listing.
+- When the action's gate rejects a run, the error points at the `verify`
+  reasons above it instead of reading as if the test result were the cause.
+- `--require-build-id-in-log` messages name the ELF by the path given, so
+  same-named ELFs can be told apart.
 
 ### Documentation
 
@@ -168,7 +174,8 @@ All notable changes to this project are documented here. The format follows
   (pytest-embedded), exercised in CI.
 - CI on Ubuntu, Windows and macOS for Python 3.10 and 3.13.
 
-[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/jay28panchal/hil-attest/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/jay28panchal/hil-attest/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/jay28panchal/hil-attest/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/jay28panchal/hil-attest/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/jay28panchal/hil-attest/compare/v0.2.1...v0.3.0
