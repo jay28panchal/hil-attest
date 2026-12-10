@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `--artifact-root DIR` (`create`, `verify`), `--hil-attest-artifact-root` and
+  the action's `artifact-root` input name artifacts by their path under `DIR`,
+  so a run that tested several files with the same name (one `zephyr.elf` per
+  Twister suite, the same `app.bin` from two builds) can be attested. Without
+  it, same-named artifacts are still rejected; the error now suggests the
+  option.
+
 - GitHub Action (`uses: jay28panchal/hil-attest@v0`): creates the
   attestation, applies the `verify` release gates (result, board, target,
   named tests, build ID in a log), exports the predicate and, with

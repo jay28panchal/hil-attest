@@ -40,6 +40,14 @@ def _parser() -> argparse.ArgumentParser:
         type=_path,
         help="tested firmware artifact; repeat for BIN, HEX, ELF, or image files",
     )
+    create.add_argument(
+        "--artifact-root",
+        type=_path,
+        help=(
+            "name artifacts by their path under this directory instead of their "
+            "basename (for several files with the same name)"
+        ),
+    )
     create.add_argument("--junit", required=True, type=_path)
     create.add_argument("--dut", required=True, type=_path)
     create.add_argument("--evidence", action="append", default=[], type=_path)
@@ -69,6 +77,14 @@ def _parser() -> argparse.ArgumentParser:
         default=[],
         type=_path,
         help="recompute a subject digest; repeat as needed",
+    )
+    verify.add_argument(
+        "--artifact-root",
+        type=_path,
+        help=(
+            "name artifacts by their path under this directory instead of their "
+            "basename (for several files with the same name)"
+        ),
     )
     verify.add_argument("--junit", type=_path)
     verify.add_argument("--dut", type=_path)
@@ -133,6 +149,7 @@ def _create(args: argparse.Namespace) -> int:
         run_url=args.run_url,
         allow_sensitive_dut_metadata=args.allow_sensitive_dut_metadata,
         skipped_as=args.skipped_as,
+        artifact_root=args.artifact_root,
     )
     write_statement(args.output, statement, force=args.force)
     print(f"wrote {args.output}")
@@ -148,6 +165,7 @@ def _verify(args: argparse.Namespace) -> int:
         junit=args.junit,
         dut=args.dut,
         evidence=args.evidence,
+        artifact_root=args.artifact_root,
     )
     if not issues:
         issues.extend(

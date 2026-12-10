@@ -11,7 +11,7 @@ specifications.
 | Upstream field | hil-attest behavior |
 |---|---|
 | `_type` | Always `https://in-toto.io/Statement/v1` |
-| `subject` | One descriptor per firmware artifact, with a stable basename and SHA-256 digest |
+| `subject` | One descriptor per firmware artifact, named by its basename (or its path under `--artifact-root`), with a SHA-256 digest |
 | `predicateType` | Always `https://in-toto.io/attestation/test-result/v0.1` |
 | `predicate.result` | Always `PASSED`, `WARNED`, or `FAILED` |
 | `predicate.configuration` | DUT metadata, JUnit input, and optional evidence descriptors |

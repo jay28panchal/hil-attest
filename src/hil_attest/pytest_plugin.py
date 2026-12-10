@@ -32,6 +32,11 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         metavar="PATH",
         help="firmware file that was tested; repeatable",
     )
+    group.addoption(
+        "--hil-attest-artifact-root",
+        metavar="DIR",
+        help="name artifacts by their path under DIR instead of their basename",
+    )
     group.addoption("--hil-attest-dut", metavar="PATH", help="DUT metadata JSON file")
     group.addoption(
         "--hil-attest-board",
@@ -72,6 +77,7 @@ def pytest_configure(config: pytest.Config) -> None:
 
     base = config.invocation_params.dir
     artifacts = [base / p for p in config.getoption("hil_attest_artifact")]
+    root = config.getoption("hil_attest_artifact_root")
     dut = config.getoption("hil_attest_dut")
     board = config.getoption("hil_attest_board")
     if not artifacts:
@@ -89,6 +95,7 @@ def pytest_configure(config: pytest.Config) -> None:
     config.stash[_SETTINGS] = {
         "output": output_path,
         "artifacts": artifacts,
+        "artifact_root": base / root if root else None,
         "dut": base / dut if dut else None,
         "board": board,
         "target": config.getoption("hil_attest_target"),
@@ -187,6 +194,7 @@ def pytest_sessionfinish(session: pytest.Session):
             evidence=settings["evidence"],
             run_url=settings["run_url"],
             skipped_as=settings["skipped_as"],
+            artifact_root=settings["artifact_root"],
         )
         write_statement(settings["output"], statement, force=settings["force"])
     except (OSError, ValueError) as error:

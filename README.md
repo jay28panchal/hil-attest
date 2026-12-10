@@ -93,6 +93,11 @@ Attest the ELF next to the flash image and keep the linker `.map` file as
 evidence, so crashes can be traced later (see
 [build files to keep](docs/integrations.md#build-files-to-keep)).
 
+Artifacts are named by their file name. When several share a name, such as one
+`zephyr.elf` per Twister test or the same `app.bin` from two builds, add
+`--artifact-root DIR` to name each by its path under `DIR`
+(`gpio/zephyr/zephyr.elf`); pass the same option to `verify`.
+
 Raw serial numbers, MAC addresses, IP addresses, and similar identifiers are
 rejected by default. Store one-way hashes when correlation is necessary.
 
@@ -114,6 +119,8 @@ next to the attestation (`build/hil-attestation.junit.xml`). It works with
 pytest-embedded, labgrid and plain pytest. Repeat `--hil-attest-artifact` and
 `--hil-attest-evidence` for several files; `--hil-attest-run-url` records a CI
 link and `--hil-attest-force` replaces an existing file.
+`--hil-attest-artifact-root DIR` names artifacts by their path under `DIR` when
+several share a file name.
 Instead of a DUT file, `--hil-attest-board NAME` generates the metadata next to
 the attestation (`build/hil-attestation.dut.json`). With pytest-embedded the
 target chip comes from its `target` fixture (or the chip it detected), and its

@@ -224,6 +224,51 @@ class AttestationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "serialNumber"):
             load_dut_metadata(self.dut)
 
+    def _same_named_images(self) -> list[Path]:
+        images = []
+        for suite in ("gpio", "uart"):
+            image = self.root / "twister-out" / suite / "zephyr" / "zephyr.elf"
+            image.parent.mkdir(parents=True)
+            image.write_bytes(suite.encode())
+            images.append(image)
+        return images
+
+    def test_same_basenames_need_artifact_root(self) -> None:
+        images = self._same_named_images()
+        with self.assertRaisesRegex(ValueError, "zephyr.elf; pass --artifact-root"):
+            create_statement(artifacts=images, junit=self.junit, dut=self.dut)
+
+    def test_artifact_root_names_subjects_by_relative_path(self) -> None:
+        images = self._same_named_images()
+        root = self.root / "twister-out"
+        statement = create_statement(
+            artifacts=images, junit=self.junit, dut=self.dut, artifact_root=root
+        )
+        self.assertEqual(
+            [subject["name"] for subject in statement["subject"]],
+            ["gpio/zephyr/zephyr.elf", "uart/zephyr/zephyr.elf"],
+        )
+        self.assertEqual(
+            verify_statement(statement, artifacts=images, artifact_root=root), []
+        )
+        issues = verify_statement(statement, artifacts=images)
+        self.assertIn("artifact is not listed as a subject: zephyr.elf", issues)
+        images[1].write_bytes(b"changed")
+        issues = verify_statement(statement, artifacts=images, artifact_root=root)
+        self.assertEqual(issues, [f"artifact digest mismatch: {images[1]}"])
+
+    def test_artifact_outside_root_is_rejected(self) -> None:
+        root = self.root / "twister-out"
+        root.mkdir()
+        with self.assertRaisesRegex(ValueError, "not inside --artifact-root"):
+            create_statement(
+                artifacts=[self.artifact], junit=self.junit, dut=self.dut, artifact_root=root
+            )
+        statement = self._statement()
+        issues = verify_statement(statement, artifacts=[self.artifact], artifact_root=root)
+        self.assertEqual(len(issues), 1)
+        self.assertIn("not inside --artifact-root", issues[0])
+
     def test_requires_board_and_target(self) -> None:
         self.dut.write_text('{"board": "custom"}', encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "target"):

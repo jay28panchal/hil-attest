@@ -1,3 +1,5 @@
+from contextlib import redirect_stderr
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -126,6 +128,35 @@ class CliTests(unittest.TestCase):
             self.assertEqual(main(["inspect", str(attestation)]), 0)
 
 
+
+    def test_artifact_root(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            images = []
+            for suite in ("gpio", "uart"):
+                image = root / "out" / suite / "zephyr.elf"
+                image.parent.mkdir(parents=True)
+                image.write_bytes(suite.encode())
+                images.append(str(image))
+            junit = root / "results.xml"
+            junit.write_text('<testsuite><testcase name="boots"/></testsuite>', encoding="utf-8")
+            dut = root / "dut.json"
+            dut.write_text(json.dumps({"board": "b", "target": "t"}), encoding="utf-8")
+            output = root / "attestation.json"
+            files = [arg for image in images for arg in ("--artifact", image)]
+            files += ["--junit", str(junit), "--dut", str(dut)]
+            with self.assertRaises(SystemExit) as raised, redirect_stderr(io.StringIO()) as err:
+                main(["create", *files, "--output", str(output)])
+            self.assertEqual(raised.exception.code, 2)
+            self.assertIn("pass --artifact-root", err.getvalue())
+            rooted = [*files, "--artifact-root", str(root / "out")]
+            self.assertEqual(main(["create", *rooted, "--output", str(output)]), 0)
+            subjects = json.loads(output.read_text(encoding="utf-8"))["subject"]
+            self.assertEqual(
+                [subject["name"] for subject in subjects],
+                ["gpio/zephyr.elf", "uart/zephyr.elf"],
+            )
+            self.assertEqual(main(["verify", str(output), *rooted]), 0)
+
 if __name__ == "__main__":
     unittest.main()
-

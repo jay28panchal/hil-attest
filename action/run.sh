@@ -50,6 +50,7 @@ while IFS= read -r f; do
   common+=(--artifact "$f"); subjects+="$f"$'\n'
 done < <(lines "$HA_ARTIFACTS")
 while IFS= read -r f; do common+=(--evidence "$f"); done < <(lines "${HA_EVIDENCE:-}")
+if [ -n "${HA_ARTIFACT_ROOT:-}" ]; then common+=(--artifact-root "$HA_ARTIFACT_ROOT"); fi
 
 output="${HA_OUTPUT:-hil-attestation.json}"
 create=(create "${common[@]}" --output "$output" --force --skipped-as "${HA_SKIPPED_AS:-warned}")

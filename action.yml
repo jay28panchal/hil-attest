@@ -11,6 +11,10 @@ inputs:
   artifacts:
     description: Firmware files that were tested, one per line (BIN, HEX, ELF or image).
     required: true
+  artifact-root:
+    description: Name artifacts by their path under this directory instead of their basename (needed when several share a name, e.g. Twister's zephyr.elf).
+    required: false
+    default: ""
   junit:
     description: JUnit XML report of the test run.
     required: true
@@ -98,6 +102,7 @@ runs:
         HA_VERSION: ${{ inputs.hil-attest-version }}
         HA_PYTHON: ${{ inputs.python }}
         HA_ARTIFACTS: ${{ inputs.artifacts }}
+        HA_ARTIFACT_ROOT: ${{ inputs.artifact-root }}
         HA_JUNIT: ${{ inputs.junit }}
         HA_DUT: ${{ inputs.dut }}
         HA_EVIDENCE: ${{ inputs.evidence }}

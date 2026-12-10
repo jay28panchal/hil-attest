@@ -95,9 +95,28 @@ jobs:
           evidence: examples/esp32/uart.log
           output: build/esp32-attestation.json
           require-result: PASSED
+      - name: Two test images with the same file name
+        shell: bash
+        run: |
+          mkdir -p build/twister-out/gpio build/twister-out/uart
+          printf gpio > build/twister-out/gpio/zephyr.elf
+          printf uart > build/twister-out/uart/zephyr.elf
+      - name: Action with artifact-root
+        id: rooted
+        uses: ./
+        with:
+          artifacts: |
+            build/twister-out/gpio/zephyr.elf
+            build/twister-out/uart/zephyr.elf
+          artifact-root: build/twister-out
+          junit: examples/stm32/results.xml
+          dut: examples/stm32/dut.json
+          output: build/rooted-attestation.json
+          require-result: PASSED
       - name: Check the action outputs
         shell: bash
         env:
+          ROOTED: ${{ steps.rooted.outputs.attestation }}
           PASS_RESULT: ${{ steps.pass.outputs.result }}
           PREDICATE: ${{ steps.pass.outputs.predicate }}
           GATE_OUTCOME: ${{ steps.gate.outcome }}
@@ -107,3 +126,4 @@ jobs:
           test -f "$PREDICATE"
           test "$GATE_OUTCOME" = failure
           test "$GATE_RESULT" = WARNED
+          python -c "import json, sys; names = [s['name'] for s in json.load(open(sys.argv[1]))['subject']]; assert names == ['gpio/zephyr.elf', 'uart/zephyr.elf'], names" "$ROOTED"

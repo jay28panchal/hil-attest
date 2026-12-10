@@ -56,9 +56,19 @@ def _descriptor(path: Path, prefix: str) -> dict[str, Any]:
     }
 
 
-def _artifact_descriptor(path: Path) -> dict[str, Any]:
+def artifact_name(path: Path, root: Path | None = None) -> str:
+    """Subject name of an artifact: its basename, or its path under ``root``."""
+    if root is None:
+        return path.name
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        raise ValueError(f"artifact {path} is not inside --artifact-root {root}") from None
+
+
+def _artifact_descriptor(path: Path, root: Path | None = None) -> dict[str, Any]:
     return {
-        "name": path.name,
+        "name": artifact_name(path, root),
         "digest": {"sha256": sha256_path(path)},
     }
 
@@ -116,16 +126,18 @@ def _embedded_dut_descriptor(path: Path, metadata: dict[str, Any]) -> dict[str, 
     }
 
 
-def _reject_duplicate_names(paths: Iterable[Path], label: str) -> None:
-    names: set[str] = set()
+def _reject_duplicate_names(
+    names: Iterable[str], label: str, hint: str = ""
+) -> None:
+    seen: set[str] = set()
     duplicates: set[str] = set()
-    for path in paths:
-        if path.name in names:
-            duplicates.add(path.name)
-        names.add(path.name)
+    for name in names:
+        if name in seen:
+            duplicates.add(name)
+        seen.add(name)
     if duplicates:
         raise ValueError(
-            f"duplicate {label} basenames: {', '.join(sorted(duplicates))}"
+            f"duplicate {label} names: {', '.join(sorted(duplicates))}{hint}"
         )
 
 
@@ -138,13 +150,18 @@ def create_statement(
     run_url: str | None = None,
     allow_sensitive_dut_metadata: bool = False,
     skipped_as: str = "warned",
+    artifact_root: Path | None = None,
 ) -> dict[str, Any]:
     if not artifacts:
         raise ValueError("at least one artifact is required")
 
     evidence = evidence or []
-    _reject_duplicate_names(artifacts, "artifact")
-    _reject_duplicate_names(evidence, "evidence")
+    _reject_duplicate_names(
+        (artifact_name(path, artifact_root) for path in artifacts),
+        "artifact",
+        "" if artifact_root else "; pass --artifact-root to name artifacts by their path",
+    )
+    _reject_duplicate_names((path.name for path in evidence), "evidence")
 
     for path in [*artifacts, junit, dut, *evidence]:
         if not path.is_file():
@@ -173,7 +190,7 @@ def create_statement(
 
     return {
         "_type": STATEMENT_TYPE,
-        "subject": [_artifact_descriptor(path) for path in artifacts],
+        "subject": [_artifact_descriptor(path, artifact_root) for path in artifacts],
         "predicateType": PREDICATE_TYPE,
         "predicate": predicate,
     }
@@ -192,6 +209,7 @@ def verify_statement(
     junit: Path | None = None,
     dut: Path | None = None,
     evidence: list[Path] | None = None,
+    artifact_root: Path | None = None,
 ) -> list[str]:
     issues: list[str] = []
     if statement.get("_type") != STATEMENT_TYPE:
@@ -291,9 +309,14 @@ def verify_statement(
                     issues.append(f"embedded content digest mismatch for {name!r}")
 
     for path in artifacts or []:
-        expected = subject_by_name.get(path.name)
+        try:
+            subject_name = artifact_name(path, artifact_root)
+        except ValueError as exc:
+            issues.append(str(exc))
+            continue
+        expected = subject_by_name.get(subject_name)
         if expected is None:
-            issues.append(f"artifact is not listed as a subject: {path.name}")
+            issues.append(f"artifact is not listed as a subject: {subject_name}")
         elif not path.is_file():
             issues.append(f"artifact does not exist: {path}")
         elif sha256_path(path) != expected:

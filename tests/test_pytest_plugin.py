@@ -107,6 +107,24 @@ class PytestPluginTests(unittest.TestCase):
         statement = read_statement(self.root / "out" / "attestation.json")
         self.assertEqual(statement["predicate"]["result"], "FAILED")
 
+    def test_artifact_root(self) -> None:
+        for version in ("v1", "v2"):
+            (self.root / "build" / version).mkdir(parents=True)
+            (self.root / "build" / version / "app.bin").write_bytes(version.encode())
+        run = self._pytest(
+            "--hil-attest-output", "out/attestation.json",
+            "--hil-attest-artifact", "build/v1/app.bin",
+            "--hil-attest-artifact", "build/v2/app.bin",
+            "--hil-attest-artifact-root", "build",
+            "--hil-attest-dut", "dut.json",
+        )
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        statement = read_statement(self.root / "out" / "attestation.json")
+        self.assertEqual(
+            [subject["name"] for subject in statement["subject"]],
+            ["v1/app.bin", "v2/app.bin"],
+        )
+
     def test_missing_dut_is_usage_error(self) -> None:
         run = self._pytest("--hil-attest-output", "a.json", "--hil-attest-artifact", "firmware.bin")
         self.assertEqual(run.returncode, 4, run.stdout + run.stderr)

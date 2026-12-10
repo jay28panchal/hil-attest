@@ -50,7 +50,24 @@ hil-attest create \
 ~~~
 
 Replace placeholders with the paths produced by the project. Record the exact
-board qualifier and runner in the DUT JSON.
+board qualifier and runner in the DUT JSON. `twister_report.xml` lists each
+test case; `twister.xml` has one entry per test suite.
+
+A Twister run over several test suites builds one `zephyr.elf` per suite. Name
+them by their path with `--artifact-root`:
+
+~~~console
+args=()
+while IFS= read -r f; do args+=(--artifact "$f"); done \
+  < <(find twister-out -path '*/zephyr/zephyr.elf' | sort)
+hil-attest create "${args[@]}" --artifact-root twister-out \
+  --junit twister-out/twister_report.xml \
+  --dut ci/zephyr-dut.json \
+  --evidence twister-out/twister.log \
+  --output twister-out/hil-attestation.json
+~~~
+
+The GitHub Action takes the same setting as `artifact-root`.
 
 ## labgrid
 

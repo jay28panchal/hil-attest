@@ -100,7 +100,7 @@ def check_build_id_in_log(
     for path in artifacts:
         build_id = read_build_id(path)
         if build_id:
-            build_ids[path.name] = build_id
+            build_ids[str(path)] = build_id
     if not build_ids:
         return ["no supplied --artifact is an ELF file with a GNU build ID"]
 
