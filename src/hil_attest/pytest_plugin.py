@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from .attestation import create_statement, load_dut_metadata, write_statement
-from .junit import SKIPPED_MODES
+from .junit import SKIPPED_MODES, parse_junit
 
 _SETTINGS = pytest.StashKey[dict]()
 _SUMMARY = pytest.StashKey[str]()
@@ -136,9 +136,18 @@ def pytest_fixture_setup(fixturedef, request):
             observed["targets"].add(value)
 
 
+def _reported_targets(settings: dict) -> tuple[str, ...]:
+    try:
+        return parse_junit(settings["junit"]).targets
+    except (OSError, ValueError):
+        return ()
+
+
 def _dut_file(settings: dict, observed: dict) -> Path:
     """Return the DUT metadata file, generating it when only a board name was given."""
-    targets = {t.lower(): t for t in observed["targets"]}
+    # A target the report records per testcase is the effective one; fixtures are the fallback.
+    reported = _reported_targets(settings)
+    targets = {t.lower(): t for t in (reported or observed["targets"])}
     if len(targets) > 1:
         raise ValueError(
             "the session used several targets (" + ", ".join(sorted(targets.values())) + "); "
@@ -166,7 +175,7 @@ def _dut_file(settings: dict, observed: dict) -> Path:
     metadata = {"board": settings["board"], "target": target}
     services = sorted(observed["services"])
     # Installed is not enough: only a run that used its fixtures counts as pytest-embedded.
-    used = services or observed["targets"]
+    used = services or observed["targets"] or reported
     metadata["runner"] = "pytest-embedded" if used else "pytest"
     if services:
         metadata["services"] = services

@@ -148,7 +148,9 @@ link and `--hil-attest-force` replaces an existing file.
 several share a file name.
 Instead of a DUT file, `--hil-attest-board NAME` generates the metadata next to
 the attestation (`build/hil-attestation.dut.json`). With pytest-embedded the
-target chip comes from its `target` fixture (or the chip it detected), and its
+target chip comes from the target recorded on each JUnit testcase when the
+report has one, otherwise from its `target` fixture (or the chip it detected),
+and its
 services are recorded, with emulators such as QEMU marked `emulated`; without
 it, pass `--hil-attest-target`. If a DUT file names a different target than
 pytest-embedded used, the attestation is not written.

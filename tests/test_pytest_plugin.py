@@ -217,6 +217,46 @@ class PytestEmbeddedMetadataTests(unittest.TestCase):
     def _dut(self) -> dict:
         return json.loads((self.root / "out" / "a.dut.json").read_text(encoding="utf-8"))
 
+    def _report_targets(self, value: str) -> None:
+        # Stands in for pytest-embedded#454: the effective target recorded on each testcase.
+        with (self.root / "conftest.py").open("a", encoding="utf-8") as stream:
+            stream.write(
+                "\n@pytest.fixture(autouse=True)\n"
+                "def _record_target(record_xml_attribute):\n"
+                f"    record_xml_attribute('target', {value!r})\n"
+            )
+
+    def test_reported_target_preferred_over_fixture(self) -> None:
+        self._conftest(target="auto", detected=None)
+        self._report_targets("esp32c3")
+        run = self._pytest("--hil-attest-board", "devkitc", "-o", "junit_family=xunit1")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(self._dut()["target"], "esp32c3")
+
+    def test_reported_target_wins_over_fixture_value(self) -> None:
+        self._conftest(target="esp32s3")
+        self._report_targets("esp32c3")
+        run = self._pytest("--hil-attest-board", "devkitc", "-o", "junit_family=xunit1")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(self._dut()["target"], "esp32c3")
+
+    def test_reported_multi_dut_targets_fail(self) -> None:
+        self._conftest(target="esp32|esp32c3")
+        self._report_targets("esp32|esp32c3")
+        run = self._pytest("--hil-attest-board", "devkitc", "-o", "junit_family=xunit1")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("several targets (esp32, esp32c3)", run.stdout)
+
+    def test_reported_target_checked_against_dut_file(self) -> None:
+        self._conftest(target="auto")
+        self._report_targets("esp32c3")
+        (self.root / "dut.json").write_text(
+            json.dumps({"board": "devkitc", "target": "esp32s3"}), encoding="utf-8"
+        )
+        run = self._pytest("--hil-attest-dut", "dut.json", "-o", "junit_family=xunit1")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("pytest-embedded used 'esp32c3'", run.stdout)
+
     def test_installed_but_unused_pytest_embedded_is_plain_pytest(self) -> None:
         (self.root / "conftest.py").write_text(
             "class Stub:\n    pass\n\n"

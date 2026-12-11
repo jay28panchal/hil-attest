@@ -14,6 +14,7 @@ class TestResults:
     warned: tuple[str, ...]
     failed: tuple[str, ...]
     skipped: tuple[str, ...] = ()
+    targets: tuple[str, ...] = ()
 
     @property
     def result(self) -> str:
@@ -35,6 +36,24 @@ def _case_name(case: ET.Element) -> str:
         or case.attrib.get("file", "").strip()
     )
     return f"{scope}::{name}" if scope else name
+
+
+def _case_targets(case: ET.Element) -> list[str]:
+    """Targets recorded on a testcase, as an attribute or a property; multi-DUT joins them with |."""
+    values = [case.attrib.get("target", "")]
+    for child in case:
+        if _local_name(child.tag) != "properties":
+            continue
+        for prop in child:
+            if _local_name(prop.tag) == "property" and prop.attrib.get("name") == "target":
+                values.append(prop.attrib.get("value", ""))
+    targets = []
+    for value in values:
+        for target in value.split("|"):
+            target = target.strip()
+            if target and target.lower() != "auto":
+                targets.append(target)
+    return targets
 
 
 def _deduplicate(name: str, counts: dict[str, int]) -> str:
@@ -62,12 +81,15 @@ def parse_junit(path: Path, skipped_as: str = "warned") -> TestResults:
     failed: list[str] = []
     skipped: list[str] = []
     counts: dict[str, int] = {}
+    targets: dict[str, str] = {}
 
     for case in root.iter():
         if _local_name(case.tag) != "testcase":
             continue
 
         name = _deduplicate(_case_name(case), counts)
+        for target in _case_targets(case):
+            targets.setdefault(target.lower(), target)
         outcomes = {_local_name(child.tag) for child in case}
         if "failure" in outcomes or "error" in outcomes:
             failed.append(name)
@@ -86,5 +108,6 @@ def parse_junit(path: Path, skipped_as: str = "warned") -> TestResults:
         warned=tuple(warned),
         failed=tuple(failed),
         skipped=tuple(skipped),
+        targets=tuple(targets.values()),
     )
 

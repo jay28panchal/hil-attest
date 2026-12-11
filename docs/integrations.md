@@ -27,7 +27,9 @@ pytest --embedded-services esp,idf --target esp32s3 \
 ~~~
 
 The plugin hashes the JUnit report after pytest-embedded has finished
-rewriting it. Multi-DUT sessions with more than one target still need one
+rewriting it. When the report records a target on each testcase (a `target`
+attribute or property; multi-DUT values joined with `|`), that target is used
+instead of the fixture value. Sessions with more than one target still need one
 `--hil-attest-dut` file per run.
 
 The same pattern applies to ESP-IDF services, JTAG services, emulators, and

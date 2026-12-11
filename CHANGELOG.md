@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The pytest plugin reads a target recorded on each JUnit testcase (a `target`
+  attribute or a `<property name="target">`, with `|` between multi-DUT
+  targets) and prefers it over the `target` fixture. This prepares for
+  pytest-embedded recording the effective target per testcase
+  (espressif/pytest-embedded#454). Attestations from reports without it are
+  unchanged.
+
 ### Documentation
 
 - README "Try it in one minute": a no-hardware walkthrough with the STM32

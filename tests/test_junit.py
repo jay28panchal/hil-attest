@@ -29,6 +29,28 @@ class ParseJunitTests(unittest.TestCase):
         self.assertEqual(results.failed, ("uart::echo",))
         self.assertEqual(results.result, "FAILED")
 
+    def test_collects_per_testcase_targets(self) -> None:
+        xml = """<testsuite>
+  <testcase name="a" target="esp32s3"/>
+  <testcase name="b" target="ESP32S3|esp32c3"/>
+  <testcase name="c"><properties><property name="target" value="esp32c6"/></properties></testcase>
+  <testcase name="d" target="auto"/>
+  <testcase name="e"/>
+</testsuite>"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "results.xml"
+            path.write_text(xml, encoding="utf-8")
+            results = parse_junit(path)
+
+        self.assertEqual(results.targets, ("esp32s3", "esp32c3", "esp32c6"))
+        self.assertEqual(len(results.passed), 5)
+
+    def test_no_targets_recorded(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "results.xml"
+            path.write_text('<testsuite><testcase name="a"/></testsuite>', encoding="utf-8")
+            self.assertEqual(parse_junit(path).targets, ())
+
     def test_omits_skipped_tests_but_still_warns(self) -> None:
         xml = """<testsuite>
   <testcase classname="boot" name="starts"/>
